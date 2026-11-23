@@ -40,13 +40,13 @@ export function SignIn() {
       <div className="relative flex min-h-[64vh] flex-col justify-between gap-20 overflow-hidden px-[clamp(20px,4.4vw,64px)] pt-8 pb-10 lg:min-h-0 lg:pt-10 lg:pb-[clamp(32px,6vh,64px)]">
         <Film />
         <Wordmark className="relative w-[128px]" />
-        <div className="relative">
+        <div className="relative [text-shadow:0_1px_14px_rgba(0,0,0,0.28)]">
           <div className="flex items-center gap-4">
             <i className="block h-px w-10 bg-[#e8a23a]" />
-            <span className="eyebrow !text-white/70">{t("home.heroKicker")}</span>
+            <span className="eyebrow !text-white">{t("home.heroKicker")}</span>
           </div>
           <h1 className="mt-6 font-display text-[clamp(40px,min(5.4vw,9vh),84px)] font-light text-balance">{t("home.heroTitle")}</h1>
-          <p className="mt-3 font-display text-[clamp(19px,2.6vh,28px)] text-white/70">{t("home.heroSub")}</p>
+          <p className="mt-3 font-display text-[clamp(19px,2.6vh,28px)] text-white">{t("home.heroSub")}</p>
           {h && (
             <dl className="mt-[clamp(28px,6vh,56px)] flex flex-wrap gap-x-[clamp(28px,4vw,56px)] gap-y-6 border-t border-white/15 pt-6">
               <Stat value={num(h.candidates)} label={t("home.offRecord")} accent />
@@ -115,7 +115,7 @@ function Stat({ value, label, accent }: { value: string; label: string; accent?:
   return (
     <div className="flex items-end gap-3">
       <dd className={cn("numeral text-[clamp(34px,5vh,52px)]", accent && "text-[#e8a23a]")}>{value}</dd>
-      <dt className="max-w-[12ch] pb-0.5 text-[10.5px] leading-snug tracking-[0.2em] text-white/60 uppercase">{label}</dt>
+      <dt className="max-w-[12ch] pb-0.5 text-[10.5px] leading-snug tracking-[0.2em] text-white uppercase">{label}</dt>
     </div>
   );
 }

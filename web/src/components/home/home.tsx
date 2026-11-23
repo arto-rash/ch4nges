@@ -69,20 +69,21 @@ function Hero({ h, matchRate }: { h?: Headline; matchRate: number | null }) {
       {/* legibility only: darken the top under the nav and the bottom under the type */}
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,9,.6)_0%,rgba(8,8,9,0)_24%,rgba(8,8,9,0)_42%,rgba(8,8,9,.88)_100%)]" />
 
-      <div className="relative">
+      {/* text over film is solid white; a soft shadow keeps it readable on the light smoke */}
+      <div className="relative [text-shadow:0_1px_14px_rgba(0,0,0,0.28)]">
         <div className="wrap pb-14 lg:pb-16">
-          <div className="flex items-center gap-4 text-white/70">
+          <div className="flex items-center gap-4 text-white">
             <i className="block h-px w-10 bg-[#e8a23a]" />
-            <span className="eyebrow !text-white/70">{t("home.heroKicker")}</span>
+            <span className="eyebrow !text-white">{t("home.heroKicker")}</span>
           </div>
           <h1 className="mt-7 font-display text-[clamp(44px,6vw,86px)] font-light text-balance">{t("home.heroTitle")}</h1>
-          <p className="mt-4 font-display text-[clamp(20px,2.2vw,30px)] text-white/70">{t("home.heroSub")}</p>
+          <p className="mt-4 font-display text-[clamp(20px,2.2vw,30px)] text-white">{t("home.heroSub")}</p>
           <div className="mt-10 flex flex-wrap items-center gap-x-9 gap-y-4">
-            <Link href="/map" className="inline-flex h-12 items-center gap-4 border border-white/80 px-7 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 hover:bg-white hover:text-[#111213]">
+            <Link href="/map" className="inline-flex h-12 items-center gap-4 border border-white px-7 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 hover:bg-white hover:text-[#111213]">
               {t("home.openExplore")}
               <ArrowRight className="size-4" strokeWidth={1.5} />
             </Link>
-            <a href="#urgent" className="border-b border-white/35 pb-1 text-[11px] font-medium tracking-[0.22em] text-white/80 uppercase transition-colors hover:border-white hover:text-white">
+            <a href="#urgent" className="border-b border-white/70 pb-1 text-[11px] font-medium tracking-[0.22em] text-white uppercase transition-colors hover:border-white hover:text-white">
               {t("home.urgentLink")}
             </a>
           </div>
@@ -98,7 +99,7 @@ function Hero({ h, matchRate }: { h?: Headline; matchRate: number | null }) {
         </div>
       </div>
       <div className="absolute inset-x-0 top-[96px] hidden lg:block">
-        <div className="wrap text-right text-[10.5px] tracking-[0.18em] text-white/50 uppercase">{t("home.filmCredit")}</div>
+        <div className="wrap text-right text-[10.5px] tracking-[0.18em] text-white uppercase">{t("home.filmCredit")}</div>
       </div>
     </section>
   );
@@ -109,7 +110,7 @@ function Spec({ value, label, lead }: { value: string; label: string; lead?: boo
     <div className={cn("flex min-w-0 items-end gap-3.5 py-6 lg:py-7", lead ? "col-span-2 lg:col-span-1 lg:pr-8" : "border-white/15 pr-4 lg:border-l lg:pl-8 [&:nth-child(2)]:border-l-0 lg:[&:nth-child(2)]:border-l")}>
       <span className={cn("numeral whitespace-nowrap", lead ? "text-[clamp(56px,6vw,84px)]" : "text-[clamp(34px,3.6vw,52px)]")}>{value}</span>
       {lead && <span className="numeral text-[clamp(36px,3.6vw,52px)] text-[#e8a23a]">/</span>}
-      <span className={cn("pb-1 text-[10.5px] leading-snug tracking-[0.2em] uppercase", lead ? "max-w-[11ch] text-white" : "max-w-[14ch] text-white/60")}>{label}</span>
+      <span className={cn("pb-1 text-[10.5px] leading-snug tracking-[0.2em] uppercase", lead ? "max-w-[11ch] text-white" : "max-w-[14ch] text-white")}>{label}</span>
     </div>
   );
 }
@@ -286,7 +287,7 @@ function Urgent({ wells, total }: { wells?: WellDetail[]; total?: number }) {
                 <SpecCell value={first.detection?.nearest_registry_m ? Math.round(first.detection.nearest_registry_m) : "–"} unit="m" label={t("home.nearestRegistered")} right />
               </dl>
               <div className="mt-auto flex flex-wrap items-center gap-x-8 gap-y-4 pt-10">
-                <Link href={`/field?well=${first.code}`} className="inline-flex h-12 items-center gap-4 border border-white/80 px-7 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 hover:bg-white hover:text-[#111213]">
+                <Link href={`/field?well=${first.code}`} className="inline-flex h-12 items-center gap-4 border border-white px-7 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 hover:bg-white hover:text-[#111213]">
                   {t("home.planVisit")}
                   <ArrowRight className="size-4" strokeWidth={1.5} />
                 </Link>

@@ -301,7 +301,7 @@ const en = {
     detectorTitle: "Detector on real data",
   },
   home: {
-    heroKicker: "Baku, 1898. One of the first films shot in Azerbaijan",
+    heroKicker: "Baku, 1898. The first film shot in Azerbaijan",
     heroTitle: "Find the forgotten wells.",
     heroSub: "Prove which ones leak. Seal them.",
     openExplore: "Open Explore",
