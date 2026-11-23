@@ -49,7 +49,11 @@ export function SignIn() {
           <Wordmark className="relative m-6 w-[min(380px,70%)] text-[#ece6db] sm:m-10 lg:m-12" />
         </div>
         <div className="hidden px-12 pt-9 pb-12 lg:block">
-          <p className="max-w-xl font-display text-[34px]">{t("app.tagline")}</p>
+          <p className="font-display text-[34px]">
+            {t("app.tagline").split(/(?<=\.)\s+/).map((line) => (
+              <span key={line} className="block">{line}</span>
+            ))}
+          </p>
           {headline.data && (
             <dl className="mt-9 flex gap-12">
               <HeadStat value={num(headline.data.symbols)} label={t("signIn.statSymbols")} />
