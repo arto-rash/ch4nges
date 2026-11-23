@@ -30,7 +30,7 @@ export function WorldCard({ well, onClose }: { well: WorldWell; onClose: () => v
           <div className="mt-2 flex items-center gap-2 text-[13px]">
             <span className="size-2.5" style={{ background: WORLD_HEX[theme][well.status] }} aria-hidden />
             <span>{t(`world.status.${well.status}`)}</span>
-            {well.orphan && <span className="ml-1 border border-amber px-1.5 py-px text-[10.5px] tracking-[0.16em] text-amber uppercase">{t("world.orphan")}</span>}
+            {well.orphan && <span className="ml-1 border border-line-strong px-1.5 py-px text-[10.5px] tracking-[0.16em] uppercase">{t("world.orphan")}</span>}
           </div>
         </div>
         <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid size-9 shrink-0 place-items-center text-dim hover:text-text">

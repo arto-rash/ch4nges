@@ -106,6 +106,8 @@ const en = {
   },
   explore: {
     world: "World",
+    foundGroup: "Found on old maps",
+    recordGroup: "On record worldwide",
     title: "Explore",
     layers: "Layers",
     filters: "Filters",
@@ -374,6 +376,7 @@ const en = {
     offshore: "Offshore",
     coords: "Coordinates",
     orphan: "Orphan",
+    orphanRing: "Orphan, no owner (ringed)",
     summary: "{n} wells in {c} countries",
     source: "Source: OGIM v3.0, Environmental Defense Fund (CC BY 4.0), from national and state registries.",
     status: { abandoned: "Abandoned", inactive: "Inactive or shut in", active: "Producing or injecting", other: "Other or unknown" },

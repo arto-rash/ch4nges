@@ -127,13 +127,10 @@ export function FiltersPanel({
                 <span className="tnum w-9 text-right text-[12px] text-dim">{Math.round(st.opacity * 100)}%</span>
               </div>
             )}
-            <Row id="registry" label={t("explore.registryLayer")} checked={st.registry} onChange={(v) => st.set({ registry: v })} />
-            {st.registry && <WorldLegend />}
-            <Row id="fields" label={t("world.fieldsLayer")} checked={st.fields} onChange={(v) => st.set({ fields: v })} />
-            <Row id="flares" label={t("world.flaresLayer")} checked={st.flares} onChange={(v) => st.set({ flares: v })} />
           </Section>
 
           <Section>
+            <h2 className="eyebrow mb-2">{t("explore.foundGroup")}</h2>
             <ul className="-mx-1.5 flex flex-col">
               {LIST.map((s) => {
                 const on = st.statuses.includes(s);
@@ -158,14 +155,19 @@ export function FiltersPanel({
                 );
               })}
             </ul>
-          </Section>
-
-          <Section last>
-            <div className="flex items-center gap-3">
+            <div className="mt-3 flex items-center gap-3">
               <span className="shrink-0 text-[13px] text-dim">{t("explore.risk")}</span>
               <Slider label={t("explore.minRisk")} value={st.minRisk} onChange={(v) => st.set({ minRisk: v })} step={5} />
               <span className="tnum w-9 text-right text-[13px] text-dim">≥ {st.minRisk}</span>
             </div>
+          </Section>
+
+          <Section last>
+            <h2 className="eyebrow">{t("explore.recordGroup")}</h2>
+            <Row id="registry" label={t("explore.registryLayer")} checked={st.registry} onChange={(v) => st.set({ registry: v })} />
+            {st.registry && <WorldLegend />}
+            <Row id="fields" label={t("world.fieldsLayer")} checked={st.fields} onChange={(v) => st.set({ fields: v })} />
+            <Row id="flares" label={t("world.flaresLayer")} checked={st.flares} onChange={(v) => st.set({ flares: v })} />
           </Section>
         </div>
       )}
@@ -204,6 +206,13 @@ function WorldLegend() {
             </li>
           );
         })}
+        <li className="flex h-8 items-center gap-2.5 px-1.5 text-[14px] text-dim">
+          <span className="grid size-4 place-items-center">
+            <span className="size-2.5 rounded-full border border-text" />
+          </span>
+          <span className="flex-1">{t("world.orphanRing")}</span>
+          <span className="tnum text-[12px] text-faint">{stats.data ? num(stats.data.orphan) : ""}</span>
+        </li>
       </ul>
     </div>
   );

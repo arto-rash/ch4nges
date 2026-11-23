@@ -83,7 +83,8 @@ export function WorldWellsLayer({ statuses, onPick, before = "wells-cluster" }: 
         "circle-opacity": ["interpolate", ["linear"], ["zoom"], 1, 0.55, 6, 0.7, 12, 0.9],
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 5, 1, 9, 1.6, 12, 2.6, 15, 4.5, 17, 6],
         "circle-stroke-width": ["case", ["==", ["get", "o"], 1], 1, 0],
-        "circle-stroke-color": theme === "dark" ? "#e8a23a" : "#a9660f",
+        // orphan wells: a thin ring in the text colour (amber is kept for CH4NGES candidates)
+        "circle-stroke-color": theme === "dark" ? "#f4f4f2" : "#111213",
       },
     },
     before,

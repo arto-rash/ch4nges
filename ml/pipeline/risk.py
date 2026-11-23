@@ -32,7 +32,7 @@ OVERPASS = "https://overpass-api.de/api/interpreter"
 CACHE = DATA / "osm.json"
 
 
-ENDPOINTS = [OVERPASS, "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+ENDPOINTS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", OVERPASS, "https://overpass.kumi.systems/api/interpreter"]
 
 
 def _query(clauses: str) -> list[dict]:
@@ -65,19 +65,33 @@ def fetch_osm(points: list[tuple[float, float]]) -> dict:
     elements: list[dict] = cache["elements"]
     seen: set[tuple[str, int]] = {(e["type"], e["id"]) for e in elements}
     todo = [(lon, lat) for lon, lat in points if key(lon, lat) not in done]
-    batch = 25
-    for i in range(0, len(todo), batch):
-        chunk = todo[i : i + batch]
-        b = "".join(f'way["building"](around:600,{lat},{lon});node["building"](around:600,{lat},{lon});' for lon, lat in chunk)
-        w = "".join(
-            f'way["waterway"~"river|canal|stream|ditch|drain"](around:1000,{lat},{lon});way["natural"="water"](around:1000,{lat},{lon});'
-            for lon, lat in chunk
-        )
-        for el in _query(b) + _query_geom(w):
+    batch = 8
+    def near(chunk, radius):
+        return "".join(f'way["building"](around:{radius},{lat},{lon});node["building"](around:{radius},{lat},{lon});' for lon, lat in chunk)
+
+    def add(els):
+        for el in els:
             k = (el["type"], el["id"])
             if k not in seen:
                 seen.add(k)
                 elements.append(el)
+
+    for i in range(0, len(todo), batch):
+        chunk = todo[i : i + batch]
+        # Dense cities return thousands of buildings at 600 m, so ask close first and
+        # widen only where nothing is close. The score stops caring past 500 m.
+        close = _query(near(chunk, 150))
+        add(close)
+        found = np.array([[c["lon"], c["lat"]] for e in close if (c := e.get("center") or ({"lat": e["lat"], "lon": e["lon"]} if "lat" in e else None))]) if close else np.empty((0, 2))
+        far = [(lon, lat) for lon, lat in chunk if not len(found) or (np.hypot((found[:, 0] - lon) * 91_000, (found[:, 1] - lat) * 111_000).min() > 150)]
+        if far:
+            add(_query(near(far, 500)))
+        # water counts only within 300 m
+        w = "".join(
+            f'way["waterway"~"river|canal|stream|ditch|drain"](around:300,{lat},{lon});way["natural"="water"](around:300,{lat},{lon});'
+            for lon, lat in chunk
+        )
+        add(_query_geom(w))
         done.update(key(lon, lat) for lon, lat in chunk)
         CACHE.write_text(json.dumps({"points": sorted(done), "elements": elements}))
         print(f"osm: {min(i + batch, len(todo))}/{len(todo)} new candidates, {len(elements)} features", flush=True)
