@@ -2,10 +2,10 @@
 
 | Data | Source | Licence | Used for |
 |---|---|---|---|
-| Historical topographic maps, 1949–1954, 1:24,000: 8 Kern County and 12 Los Angeles Basin quadrangles (CA), listed in `ml/pipeline/config.py` | USGS Historical Topographic Map Collection, The National Map | Public domain (US Government) | Detector input and the map overlay |
+| Historical topographic maps, 1947–1959, 1:24,000: 40 quadrangles over Kern County, the Los Angeles Basin, the Ventura basin, the Santa Maria basin and Coalinga (CA), listed in `ml/pipeline/config.py` | USGS Historical Topographic Map Collection, The National Map | Public domain (US Government) | Detector input and the map overlay |
 | Oil and gas well registry, Kern County and Los Angeles Basin | California Geologic Energy Management Division (CalGEM) WellSTAR, ArcGIS REST service | Public record | Ground truth: matching detections, recall |
 | Registered wells worldwide (about 4.5 million, with status, operator, spud date) | Oil and Gas Infrastructure Mapping database (OGIM) v3.0, Environmental Defense Fund, Zenodo record 22835235; compiled from national and state registries | CC BY 4.0, credit EDF and Omara et al. (2023) | Explore "Registered wells" layer, built by `ml/pipeline/world_wells.py` into PMTiles |
-| Buildings and surface water | OpenStreetMap via Overpass API | ODbL, © OpenStreetMap contributors | Risk factors (distance to homes and water) |
+| Buildings and surface water | OpenStreetMap via Overpass API (Kern County); Overture Maps 2026-11-18 buildings and water via DuckDB (other regions, where Overpass is too slow) | ODbL, © OpenStreetMap contributors; Overture: ODbL and CDLA Permissive 2.0 | Risk factors (distance to homes and water) |
 | Base map tiles | OpenFreeMap | Free, © OpenStreetMap contributors | Explore map |
 | Satellite imagery | Esri World Imagery (Esri, Maxar, Earthstar Geographics) | Esri terms; needs an Esri licence for production use | Dossier "today" view |
 | Sign-in photo | "Oil Well at Sunset" by Jan Zakelj, Pexels (photo 16862261), colour-graded | Pexels licence (free to use and modify) | Sign-in screen |

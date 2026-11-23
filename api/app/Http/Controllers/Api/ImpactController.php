@@ -26,6 +26,10 @@ class ImpactController extends Controller
             'candidates' => Well::where('origin', 'map')->where('is_demo', false)->where('status', 'candidate')->count(),
             // detections a person checked and ruled out (lettering, building squares)
             'dismissed' => Well::where('origin', 'map')->where('is_demo', false)->where('status', 'dismissed')->count(),
+            'year_min' => $sheets->min('year'),
+            'year_max' => $sheets->max('year'),
+            // regions with scanned sheets, most sheets first
+            'regions' => $sheets->load('region')->groupBy(fn (MapSheet $s) => $s->region?->name)->sortByDesc(fn ($g) => $g->count())->keys()->filter()->values(),
             'random_min' => $random->min(),
             'random_max' => $random->max(),
         ]);

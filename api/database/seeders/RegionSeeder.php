@@ -13,7 +13,7 @@ class RegionSeeder extends Seeder
             'name' => 'Kern County',
             'country' => 'United States',
             'kind' => 'validation',
-            'bounds' => [-119.76, 34.99, -118.86, 35.64],
+            'bounds' => [-119.88, 34.99, -118.86, 35.64],
             'summary' => 'USGS sheets from 1950 to 1954 over the Kern River, Kern Front, Midway-Sunset and Elk Hills oil fields, checked against the California state well registry (CalGEM).',
             'is_demo' => false,
         ]);
@@ -23,6 +23,22 @@ class RegionSeeder extends Seeder
             'kind' => 'validation',
             'bounds' => [-118.5, 33.58, -117.75, 34.125],
             'summary' => 'USGS sheets from 1949 to 1953 over the Los Angeles Basin oil fields (Long Beach, Signal Hill, Wilmington, Torrance, Inglewood, Beverly Hills, Whittier, Brea-Olinda, Huntington Beach), checked against CalGEM.',
+            'is_demo' => false,
+        ]);
+        Region::updateOrCreate(['slug' => 'ventura'], [
+            'name' => 'Ventura',
+            'country' => 'United States',
+            'kind' => 'validation',
+            'bounds' => [-119.5, 34.24, -119.24, 34.39],
+            'summary' => 'USGS sheets from 1950 and 1951 over the Ventura Avenue and Rincon oil fields, checked against CalGEM.',
+            'is_demo' => false,
+        ]);
+        Region::updateOrCreate(['slug' => 'coalinga'], [
+            'name' => 'Coalinga',
+            'country' => 'United States',
+            'kind' => 'validation',
+            'bounds' => [-120.38, 36.12, -120.12, 36.26],
+            'summary' => 'USGS sheets from 1956 over the Coalinga oil field, checked against CalGEM.',
             'is_demo' => false,
         ]);
         Region::updateOrCreate(['slug' => 'absheron'], [

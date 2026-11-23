@@ -13,7 +13,7 @@ import { distance, leak, num } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { DeviceRow, WellDetail } from "@/lib/types";
 
-type Headline = { sheets: number; symbols: number; matched: number; registry_wells: number; candidates: number; dismissed?: number; random_min?: number | null; random_max?: number | null };
+type Headline = { sheets: number; symbols: number; matched: number; registry_wells: number; candidates: number; dismissed?: number; random_min?: number | null; random_max?: number | null; year_min?: number; year_max?: number; regions?: string[] };
 
 export function Home() {
   const headline = useQuery({ queryKey: ["headline"], queryFn: () => api<Headline>("headline") });
@@ -119,8 +119,8 @@ function Spec({ value, label, lead }: { value: string; label: string; lead?: boo
 
 function Record({ h, matchRate, specimen }: { h?: Headline; matchRate: number | null; specimen?: WellDetail }) {
   const rows: [string, React.ReactNode, string?][] = [
-    [t("home.rowSheets"), `${h?.sheets ?? 23} ${t("home.usgsSheets")}`, "1949–1954"],
-    [t("home.rowFields"), "Kern County, Los Angeles", "Kern River, Midway-Sunset, Long Beach, Wilmington"],
+    [t("home.rowSheets"), h ? `${h.sheets} ${t("home.usgsSheets")}` : "–", h?.year_min ? `${h.year_min}–${h.year_max}` : undefined],
+    [t("home.rowFields"), h?.regions?.length ? `${h.regions.length} ${t("home.regionsIn")}` : "–", h?.regions?.join(", ")],
     [t("home.rowSymbols"), h ? num(h.symbols) : "–"],
     [t("home.rowMatch"), matchRate !== null ? `${matchRate}%` : "–"],
     [t("home.rowRandom"), h?.random_min != null && h?.random_max != null ? `${Math.round(h.random_min * 100)}–${Math.round(h.random_max * 100)}%` : "–"],

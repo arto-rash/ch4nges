@@ -12,9 +12,11 @@ Outputs in ml/out/:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import random
+from pathlib import Path
 
 import numpy as np
 import rasterio
@@ -23,7 +25,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import cross_val_score
 from sklearn.neighbors import KDTree
 
-from pipeline.config import MATCH_RADIUS_M, OUT, REGISTRY_FILE, SHEETS, SHEETS_DIR
+from pipeline.config import DATA, MATCH_RADIUS_M, OUT, REGISTRY_FILE, SHEETS, SHEETS_DIR
 from pipeline.detect import Candidate, black_ink, find_candidates, patch_features
 
 TILE = 2048
@@ -153,6 +155,55 @@ def random_ink_points(src_path, avoid: np.ndarray, n: int) -> tuple[list[int], l
     return rows, cols
 
 
+CACHE_DIR = DATA / "cache"
+
+
+def sheet_cache(sheet: dict):
+    """Per-sheet results, keyed by the detector code and the sheet extent, so a rerun only does new sheets."""
+    code = (Path(__file__).parent / "detect.py").read_bytes() + json.dumps(sheet["bbox"]).encode() + b"patch-v1"
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    return CACHE_DIR / f"{sheet['id']}-{hashlib.sha1(code).hexdigest()[:10]}.npz"
+
+
+def prepare_sheet(sheet: dict) -> str:
+    """Overlay image plus detected candidates and training examples for one sheet, saved to the cache."""
+    cached = sheet_cache(sheet)
+    overlay = cached.with_suffix(".overlay.json")
+    if not (overlay.exists() and (OUT / "sheets" / f"{sheet['id']}.jpg").exists()):
+        overlay.write_text(json.dumps(make_overlay(sheet)))
+    if cached.exists():
+        return f"{sheet['id']}: cached"
+    cands, lettering, affine, crs = detect_sheet(sheet)
+    rows = np.array([c.row for c in cands])
+    cols = np.array([c.col for c in cands])
+    xs, ys = rasterio.transform.xy(affine, rows, cols)
+    lons, lats = transform(crs, "EPSG:4326", list(np.atleast_1d(xs)), list(np.atleast_1d(ys)))
+    lons, lats = np.array(lons), np.array(lats)
+    w, s, e, n = sheet["bbox"]
+    inside = (lons > w) & (lons < e) & (lats > s) & (lats < n)
+    cands = [c for c, keep in zip(cands, inside) if keep]
+    rows, cols, lons, lats = rows[inside], cols[inside], lons[inside], lats[inside]
+    src_path = SHEETS_DIR / f"{sheet['id']}.tif"
+    feats = read_patch_features(src_path, rows, cols)
+    clean = np.array([c.ring >= 0.6 and c.hollow >= 0.9 and c.clear >= 0.85 for c in cands], dtype=bool)
+    # Negatives: squares (buildings) and ring-shaped bits of lettering that the
+    # shape checks threw out, hard examples that look like symbols, plus
+    # random black ink (roads, borders).
+    random.seed(sheet["id"])
+    hard = random.sample(lettering, min(len(lettering), 3000))
+    neg_rows, neg_cols = random_ink_points(src_path, np.column_stack([rows, cols]), n=min(1500, max(500, int(clean.sum()) // 2)))
+    neg_rows += [c.row for c in hard]
+    neg_cols += [c.col for c in hard]
+    neg_feats = read_patch_features(src_path, neg_rows, neg_cols)
+    pos = feats[clean] if len(feats) else np.zeros((0, neg_feats.shape[1] if len(neg_feats) else 1))
+    np.savez_compressed(
+        cached,
+        cands=np.array([[c.row, c.col, c.ring, c.hollow, c.clear, c.score] for c in cands], dtype=float).reshape(-1, 6),
+        rows=rows, cols=cols, lons=lons, lats=lats, feats=feats, pos=pos, neg=neg_feats,
+    )
+    return f"{sheet['id']}: {len(cands)} candidates"
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     registry = json.loads(REGISTRY_FILE.read_text())["features"]
@@ -164,35 +215,23 @@ def main() -> None:
 
     sheets_meta, per_sheet = [], {}
     train_x, train_y = [], []
+    # Detection is per sheet and CPU-bound: new sheets run in parallel, each saving its own cache.
+    todo = [sh for sh in SHEETS if not (sheet_cache(sh).exists() and sheet_cache(sh).with_suffix(".overlay.json").exists() and (OUT / "sheets" / f"{sh['id']}.jpg").exists())]
+    if todo:
+        from concurrent.futures import ProcessPoolExecutor
+
+        with ProcessPoolExecutor(max_workers=min(6, len(todo))) as pool:
+            for done in pool.map(prepare_sheet, todo):
+                print(done, flush=True)
     for sheet in SHEETS:
-        print(f"{sheet['id']}: overlay")
-        sheets_meta.append(make_overlay(sheet))
-        print(f"{sheet['id']}: detecting")
-        cands, lettering, affine, crs = detect_sheet(sheet)
-        rows = np.array([c.row for c in cands])
-        cols = np.array([c.col for c in cands])
-        xs, ys = rasterio.transform.xy(affine, rows, cols)
-        lons, lats = transform(crs, "EPSG:4326", list(np.atleast_1d(xs)), list(np.atleast_1d(ys)))
-        lons, lats = np.array(lons), np.array(lats)
-        w, s, e, n = sheet["bbox"]
-        inside = (lons > w) & (lons < e) & (lats > s) & (lats < n)
-        cands = [c for c, keep in zip(cands, inside) if keep]
-        rows, cols, lons, lats = rows[inside], cols[inside], lons[inside], lats[inside]
-        print(f"{sheet['id']}: {len(cands)} candidates inside the neatline")
-        src_path = SHEETS_DIR / f"{sheet['id']}.tif"
-        feats = read_patch_features(src_path, rows, cols)
-        clean = np.array([c.ring >= 0.6 and c.hollow >= 0.9 and c.clear >= 0.85 for c in cands])
-        # Negatives: squares (buildings) and ring-shaped bits of lettering that the
-        # shape checks threw out, hard examples that look like symbols, plus
-        # random black ink (roads, borders).
-        hard = random.sample(lettering, min(len(lettering), 3000))
-        neg_rows, neg_cols = random_ink_points(src_path, np.column_stack([rows, cols]), n=min(1500, max(500, int(clean.sum()) // 2)))
-        neg_rows += [c.row for c in hard]
-        neg_cols += [c.col for c in hard]
-        neg_feats = read_patch_features(src_path, neg_rows, neg_cols)
-        train_x += [feats[clean], neg_feats]
-        train_y += [np.ones(int(clean.sum())), np.zeros(len(neg_feats))]
-        per_sheet[sheet["id"]] = {"cands": cands, "rows": rows, "cols": cols, "lons": lons, "lats": lats, "feats": feats}
+        cached = sheet_cache(sheet)
+        meta = json.loads(cached.with_suffix(".overlay.json").read_text())
+        sheets_meta.append({**meta, "region": sheet["region"], "name": sheet["name"], "year": sheet["year"]})
+        z = np.load(cached)
+        cands = [Candidate(int(r[0]), int(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5])) for r in z["cands"]]
+        train_x += [z["pos"], z["neg"]]
+        train_y += [np.ones(len(z["pos"])), np.zeros(len(z["neg"]))]
+        per_sheet[sheet["id"]] = {"cands": cands, "rows": z["rows"], "cols": z["cols"], "lons": z["lons"], "lats": z["lats"], "feats": z["feats"]}
 
     x = np.vstack(train_x)
     y = np.concatenate(train_y)

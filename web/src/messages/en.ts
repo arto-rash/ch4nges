@@ -177,7 +177,7 @@ const en = {
     printDossier: "Print dossier",
   },
   detector: {
-    kicker: "California, 1949–1954",
+    kicker: "California oil fields on 1940s and 1950s maps",
     title: "Detector",
     lead: "Finds oil and gas well symbols on 1950s USGS maps and checks each one against the state registry.",
     sheets: "Sheets",
@@ -320,7 +320,8 @@ const en = {
     howDetector: "How the detector works",
     rowSheets: "Sheets read",
     usgsSheets: "USGS topographic maps",
-    rowFields: "Oil fields",
+    rowFields: "Oil regions",
+    regionsIn: "in California",
     rowSymbols: "Well symbols found",
     rowMatch: "Within 40 m of a CalGEM well",
     rowRandom: "Random points, same test",
