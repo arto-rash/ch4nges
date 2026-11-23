@@ -35,10 +35,12 @@ export function SignIn() {
   });
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.25fr_1fr]">
+    // On desktop the whole screen fits one viewport: the photo gives up height first,
+    // and the type scales with the window height so the numbers never fall off the bottom.
+    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[1.25fr_1fr] lg:overflow-hidden">
       {/* Always dark: a pump jack at dusk, graded to the team photo's tones. */}
-      <div className="flex flex-col bg-[#0b0c0e] text-[#ece6db] lg:min-h-dvh">
-        <div className="relative min-h-[46vh] flex-1 overflow-hidden">
+      <div className="flex flex-col bg-[#0b0c0e] text-[#ece6db] lg:min-h-0">
+        <div className="relative min-h-[40vh] flex-1 overflow-hidden lg:min-h-0">
           <img
             src="/brand/dusk.jpg"
             srcSet="/brand/dusk-1200.jpg 1200w, /brand/dusk.jpg 2400w"
@@ -46,16 +48,16 @@ export function SignIn() {
             alt=""
             className="absolute inset-0 size-full object-cover object-[60%_58%]"
           />
-          <Wordmark className="relative m-6 w-[min(380px,70%)] text-[#ece6db] sm:m-10 lg:m-12" />
+          <Wordmark className="relative m-6 w-[min(380px,70%)] text-[#ece6db] sm:m-10 lg:m-[clamp(24px,5vh,48px)] lg:w-[min(380px,70%,36vh)]" />
         </div>
-        <div className="hidden px-12 pt-9 pb-12 lg:block">
-          <p className="font-display text-[34px]">
+        <div className="hidden shrink-0 px-12 pt-[clamp(20px,4vh,36px)] pb-[clamp(20px,5vh,48px)] lg:block">
+          <p className="font-display text-[clamp(22px,3.6vh,34px)]">
             {t("app.tagline").split(/(?<=\.)\s+/).map((line) => (
               <span key={line} className="block">{line}</span>
             ))}
           </p>
           {headline.data && (
-            <dl className="mt-9 flex gap-12">
+            <dl className="mt-[clamp(16px,3.5vh,36px)] flex gap-12">
               <HeadStat value={num(headline.data.symbols)} label={t("signIn.statSymbols")} />
               <HeadStat value={num(headline.data.registry_wells)} label={t("signIn.statRegistry")} />
               <HeadStat value={num(headline.data.candidates)} label={t("signIn.statCandidates")} accent />
@@ -64,7 +66,7 @@ export function SignIn() {
         </div>
       </div>
 
-      <div className="relative flex flex-col px-6 py-8 sm:px-12">
+      <div className="relative flex flex-col px-6 py-8 sm:px-12 lg:overflow-y-auto">
         <ThemeToggle className="self-end" />
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
           <h1 className="font-display text-[40px]">{t("signIn.title")}</h1>
@@ -99,7 +101,7 @@ export function SignIn() {
 function HeadStat({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
   return (
     <div>
-      <dd className={cn("tnum font-display text-[30px] leading-none", accent && "text-[#e8a44a]")}>{value}</dd>
+      <dd className={cn("tnum font-display text-[clamp(22px,3.2vh,30px)] leading-none", accent && "text-[#e8a44a]")}>{value}</dd>
       <dt className="mt-2 text-[13px] text-[#ece6db]/65">{label}</dt>
     </div>
   );
