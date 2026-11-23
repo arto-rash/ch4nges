@@ -36,7 +36,7 @@ export function Home() {
   );
 }
 
-/* ─────────────── Hero: the 1897 film ─────────────── */
+/* ─────────────── Hero: Michon's 1898 Baku film ─────────────── */
 
 function Hero({ h, matchRate }: { h?: Headline; matchRate: number | null }) {
   const video = useRef<HTMLVideoElement>(null);

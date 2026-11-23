@@ -1,7 +1,7 @@
 # Design rules: Cinematic
 
 - **Type.** Jost, light. Headlines 300, big numbers 200 (`.numeral`), body 400. Labels are small spaced capitals (`.eyebrow`, 11 px, 0.22em) and only name a thing. JetBrains Mono only for coordinates.
-- **Film first.** Home and sign-in open on the 1897 Lumière film of Baku's oil wells (`public/media/hero-1897.*`, poster for reduced motion). Archive pictures are credited on the page.
+- **Film first.** Home and sign-in open on Alexandre Michon's 1898 film of Baku's oil wells, one of the first shot in Azerbaijan (`public/media/hero-1897.*`, poster for reduced motion). Archive pictures are credited on the page.
 - **Rhythm.** One container (`.wrap`, 1280 px, 20–64 px gutter). Sections alternate night and fog, 96–152 px apart. Pages start with a kicker over a light title (`PageHeader`).
 - **Colour.** Night `#0e0f10`, slate `#17181a`, fog `#e9ebea`, paper `#f5f5f3`, one amber `#e8a23a`. Amber marks candidates and risk, never "click me". Red is only for gas alarms and destructive actions.
 - **Status colours** are fixed: candidate amber, confirmed coral, monitored cyan, plugged sage, verified green, dismissed and registry grey. A colour always comes with its word.

@@ -16,7 +16,7 @@ type Account = { email: string; name: string; role: Role };
 type Headline = { sheets: number; symbols: number; matched: number; registry_wells: number; candidates: number };
 
 /**
- * The 1897 Baku film fills the screen; the sign-in list sits in a night
+ * Michon's 1898 Baku film fills the screen; the sign-in list sits in a night
  * column on the right. Always dark: it is the title card of the product.
  */
 export function SignIn() {

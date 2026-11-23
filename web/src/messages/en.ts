@@ -301,7 +301,7 @@ const en = {
     detectorTitle: "Detector on real data",
   },
   home: {
-    heroKicker: "Baku, 1897. The first oil boom",
+    heroKicker: "Baku, 1898. One of the first films shot in Azerbaijan",
     heroTitle: "Find the forgotten wells.",
     heroSub: "Prove which ones leak. Seal them.",
     openExplore: "Open Explore",
@@ -310,7 +310,7 @@ const en = {
     symbolsRead: "Symbols read",
     registryMatch: "Registry match",
     registered: "Registered wells",
-    filmCredit: "Lumière, Baku oil wells, 1897",
+    filmCredit: "Alexandre Michon, Baku oil wells, 1898",
     recordKicker: "Detector",
     recordTitleA: "The 1950s maps remember what the registry",
     recordTitleB: "forgot.",
@@ -361,7 +361,7 @@ const en = {
     worldFields: "Oil and gas fields",
     worldAzerbaijan: "Azerbaijan has no open well registry. The map shows its {f} oil and gas fields and {p} Caspian platforms instead.",
     footerTeam: "Team CHINAR, Azerbaijan · Global Sustainability Challenge 2026–27",
-    footerCredits: "Film: Lumière, 1897 · Maps: USGS, public domain · Painting: Viggo Langer, 1911",
+    footerCredits: "Film: Alexandre Michon, 1898 · Maps: USGS, public domain · Painting: Viggo Langer, 1911",
   },
   world: {
     kicker: "Registered well",
