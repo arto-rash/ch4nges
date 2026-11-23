@@ -47,13 +47,12 @@ export function SignIn() {
           </div>
           <h1 className="mt-6 font-display text-[clamp(40px,min(5.4vw,9vh),84px)] font-light text-balance">{t("home.heroTitle")}</h1>
           <p className="mt-3 font-display text-[clamp(19px,2.6vh,28px)] text-white">{t("home.heroSub")}</p>
-          {h && (
-            <dl className="mt-[clamp(28px,6vh,56px)] flex flex-wrap gap-x-[clamp(28px,4vw,56px)] gap-y-6 border-t border-white/15 pt-6">
-              <Stat value={num(h.candidates)} label={t("home.offRecord")} accent />
-              <Stat value={num(h.symbols)} label={t("home.symbolsRead")} />
-              <Stat value={num(h.registry_wells)} label={t("home.registered")} />
-            </dl>
-          )}
+          {/* Always laid out, so the headline never jumps when the numbers arrive; they fade in. */}
+          <dl className="mt-[clamp(28px,6vh,56px)] flex flex-wrap gap-x-[clamp(28px,4vw,56px)] gap-y-6 border-t border-white/15 pt-6">
+            <Stat value={h ? num(h.candidates) : null} label={t("home.offRecord")} accent />
+            <Stat value={h ? num(h.symbols) : null} label={t("home.symbolsRead")} />
+            <Stat value={h ? num(h.registry_wells) : null} label={t("home.registered")} />
+          </dl>
         </div>
       </div>
 
@@ -111,10 +110,10 @@ function Film() {
   );
 }
 
-function Stat({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
+function Stat({ value, label, accent }: { value: string | null; label: string; accent?: boolean }) {
   return (
     <div className="flex items-end gap-3">
-      <dd className={cn("numeral text-[clamp(34px,5vh,52px)]", accent && "text-[#e8a23a]")}>{value}</dd>
+      <dd className={cn("numeral min-w-[3ch] text-[clamp(34px,5vh,52px)] transition-opacity duration-500", accent && "text-[#e8a23a]", value === null && "opacity-0")}>{value ?? "000"}</dd>
       <dt className="max-w-[12ch] pb-0.5 text-[10.5px] leading-snug tracking-[0.2em] text-white uppercase">{label}</dt>
     </div>
   );
