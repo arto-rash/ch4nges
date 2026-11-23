@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.server/
+node_modules/
+.next/
+vendor/
+api/storage/*.key
+api/database/*.sqlite
+ml/.venv/
+ml/data/
+__pycache__/
+*.pyc
+.playwright-mcp/
+ml/out/

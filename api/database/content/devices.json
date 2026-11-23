@@ -1,0 +1,8 @@
+[
+  {"serial": "SN-0001", "well": "AB-0003", "profile": "steady", "leak_gph": 1.8, "battery": 86, "seed": 101, "link": "lora", "firmware": "0.4.2", "token": "demo-device-0001"},
+  {"serial": "SN-0002", "well": "AB-0011", "profile": "sour", "leak_gph": 3.1, "battery": 78, "seed": 202, "link": "lora", "firmware": "0.4.2", "token": "demo-device-0002"},
+  {"serial": "SN-0003", "well": "AB-0019", "profile": "spike", "leak_gph": 1.2, "battery": 90, "seed": 303, "link": "lte-m", "firmware": "0.4.2", "token": "demo-device-0003"},
+  {"serial": "SN-0004", "well": "AB-0027", "profile": "post_plug", "leak_gph": 0.0, "battery": 88, "seed": 404, "link": "lora", "firmware": "0.4.2", "token": "demo-device-0004"},
+  {"serial": "SN-0005", "well": "AB-0035", "profile": "battery", "leak_gph": 0.6, "battery": 52, "seed": 505, "link": "lora", "firmware": "0.4.1", "token": "demo-device-0005"},
+  {"serial": "SN-0006", "well": "AB-0043", "profile": "steady", "leak_gph": 6.4, "battery": 81, "seed": 606, "link": "lte-m", "firmware": "0.4.2", "token": "demo-device-0006"}
+]

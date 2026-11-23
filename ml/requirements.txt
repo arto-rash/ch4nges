@@ -1,0 +1,15 @@
+# Map pipeline, detector service and Sentinel simulator (Python 3.12)
+numpy>=2.1
+rasterio>=1.4
+pyproj>=3.7
+opencv-python-headless>=4.10
+scikit-image>=0.24
+scikit-learn>=1.5
+joblib>=1.4
+pillow>=11
+requests>=2.32
+fastapi>=0.115
+uvicorn>=0.32
+pydantic>=2.9
+potracer>=0.0.4
+pytest>=8.3

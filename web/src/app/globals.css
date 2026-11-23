@@ -1,0 +1,311 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * CH4NGES "Dusk" palette, taken from the team photo: night slate sky, a warm
+ * amber horizon and cream type (the hero photo is graded to the same tones). Amber is the brand glow and the colour of a
+ * candidate well; actions use the inverted ink/cream fill instead, so a
+ * button never looks like a status. Rules for using these: docs/STYLE.md.
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1115;
+  --bg-elev: #13171c;
+  --bg-sunken: #0a0c0f;
+  --panel: #14181d;
+  --panel-hover: #1b2026;
+  --line: #232931;
+  --line-strong: #323943;
+  --text: #ece6db;
+  --text-dim: #aca69c;
+  --text-faint: #8b867e;
+  --fill: #ece6db;
+  --fill-text: #11141a;
+  --amber: #e8a44a;
+  --amber-soft: #2a2116;
+
+  --st-candidate: #e8a44a;
+  --st-confirmed: #e8775a;
+  --st-monitored: #5cc3d6;
+  --st-plugged: #93c99e;
+  --st-verified: #3db57a;
+  --st-dismissed: #6b7280;
+  --st-registered: #7b8592;
+  --danger: #f0574b;
+  --danger-soft: #2c1615;
+  --warning: #e8a44a;
+  --ok: #3db57a;
+  --info: #7aa7e0;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f1eb;
+  --bg-elev: #fbfaf7;
+  --bg-sunken: #ebe7df;
+  --panel: #fdfcfa;
+  --panel-hover: #f1eee8;
+  --line: #e2ddd3;
+  --line-strong: #cdc6ba;
+  --text: #15181d;
+  --text-dim: #4a4e56;
+  --text-faint: #62666e;
+  --fill: #15181d;
+  --fill-text: #f4f1eb;
+  --amber: #a55f17;
+  --amber-soft: #f6ead9;
+
+  --st-candidate: #c47b12;
+  --st-confirmed: #d0573a;
+  --st-monitored: #1a8ca3;
+  --st-plugged: #5e9e6a;
+  --st-verified: #22864e;
+  --st-dismissed: #8a9099;
+  --st-registered: #8e97a2;
+  --danger: #cc3527;
+  --danger-soft: #fbe7e4;
+  --warning: #a55f17;
+  --ok: #22864e;
+  --info: #2f69b3;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-bg-sunken: var(--bg-sunken);
+  --color-panel: var(--panel);
+  --color-panel-hover: var(--panel-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-dim: var(--text-dim);
+  --color-faint: var(--text-faint);
+  --color-fill: var(--fill);
+  --color-fill-text: var(--fill-text);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-candidate: var(--st-candidate);
+  --color-confirmed: var(--st-confirmed);
+  --color-monitored: var(--st-monitored);
+  --color-plugged: var(--st-plugged);
+  --color-verified: var(--st-verified);
+  --color-dismissed: var(--st-dismissed);
+  --color-registered: var(--st-registered);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-ok: var(--ok);
+  --color-info: var(--info);
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-panel: 10px;
+}
+
+/* ───────────────────────────── base ───────────────────────────── */
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern", "tnum" 0;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--amber) 30%, transparent);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* Headings: Archivo expanded and heavy, like signage on a well site. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section label: small, plain, never shouting. */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@utility hairline {
+  border: 1px solid var(--line);
+}
+
+@utility surface {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.skeleton {
+  background: var(--panel-hover);
+  border-radius: 6px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.55; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.anim-rise {
+  animation: rise 0.45s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* A slow ring around a live alert. Motion is the only signal here that is not
+   also carried by text, so it is purely decorative. */
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.live-dot {
+  position: relative;
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: ping 1.8s ease-out infinite;
+}
+
+/* ───────────────────────────── view transitions ───────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ───────────────────────────── MapLibre skin ───────────────────────────── */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--bg) 70%, transparent) !important;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  border-radius: 6px 0 0 0;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--text-faint) !important;
+}
+
+.maplibregl-ctrl-attrib-button {
+  filter: var(--attrib-filter, none);
+}
+
+[data-theme="dark"] {
+  --attrib-filter: invert(0.85);
+}
+
+.maplibregl-ctrl-group {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--line) !important;
+}
+
+[data-theme="dark"] .maplibregl-ctrl-icon {
+  filter: invert(0.88);
+}
+
+.maplibregl-popup-content {
+  background: var(--panel) !important;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18) !important;
+  font-family: var(--font-sans);
+}
+
+.maplibregl-popup-tip {
+  display: none;
+}
+
+/* ───────────────────────────── reduced motion ───────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ───────────────────────────── print (well dossier) ───────────────────────────── */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .break-inside-avoid {
+    break-inside: avoid;
+  }
+}

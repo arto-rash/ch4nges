@@ -1,0 +1,38 @@
+# CH4NGES: three services on fixed local ports.
+#   web  Next.js        http://localhost:3040   (the only one you open)
+#   api  Laravel        http://127.0.0.1:8042  (reached through web's /api proxy)
+#   ml   FastAPI        http://127.0.0.1:8043  (reached only by the api)
+
+.PHONY: setup pipeline api ml web sim spike test
+
+setup:
+	cd api && composer install && cp -n .env.example .env && php artisan key:generate && touch database/database.sqlite
+	cd ml && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+	cd web && npm install
+
+# Download 3 USGS sheets + the CalGEM registry, detect symbols, score risk (about 10 min).
+pipeline:
+	cd ml && .venv/bin/python -m pipeline.fetch && .venv/bin/python -m pipeline.run && .venv/bin/python -m pipeline.evaluate && .venv/bin/python -m pipeline.risk
+
+api:
+	cd ml && .venv/bin/python -m sim.sentinel seed
+	cd api && php artisan migrate:fresh --seed && PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8042
+
+ml:
+	cd ml && ML_TOKEN=local-dev-token .venv/bin/uvicorn service.app:app --port 8043
+
+web:
+	cd web && npx next dev --port 3040
+
+# Live Sentinel readings every few seconds, so Monitoring moves during a demo.
+sim:
+	cd ml && .venv/bin/python -m sim.sentinel live
+
+# One sudden leak on SN-0003: an alert appears within seconds.
+spike:
+	cd ml && .venv/bin/python -m sim.sentinel spike SN-0003
+
+test:
+	cd api && php artisan test
+	cd ml && .venv/bin/python -m pytest -q tests
+	cd web && npx tsc --noEmit
