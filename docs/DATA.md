@@ -2,7 +2,7 @@
 
 | Data | Source | Licence | Used for |
 |---|---|---|---|
-| Historical topographic maps, 1949–1954, 1:24,000: 8 Kern County and 15 Los Angeles Basin quadrangles (CA), listed in `ml/pipeline/config.py` | USGS Historical Topographic Map Collection, The National Map | Public domain (US Government) | Detector input and the map overlay |
+| Historical topographic maps, 1949–1954, 1:24,000: 8 Kern County and 12 Los Angeles Basin quadrangles (CA), listed in `ml/pipeline/config.py` | USGS Historical Topographic Map Collection, The National Map | Public domain (US Government) | Detector input and the map overlay |
 | Oil and gas well registry, Kern County and Los Angeles Basin | California Geologic Energy Management Division (CalGEM) WellSTAR, ArcGIS REST service | Public record | Ground truth: matching detections, recall |
 | Registered wells worldwide (about 4.5 million, with status, operator, spud date) | Oil and Gas Infrastructure Mapping database (OGIM) v3.0, Environmental Defense Fund, Zenodo record 22835235; compiled from national and state registries | CC BY 4.0, credit EDF and Omara et al. (2023) | Explore "Registered wells" layer, built by `ml/pipeline/world_wells.py` into PMTiles |
 | Buildings and surface water | OpenStreetMap via Overpass API | ODbL, © OpenStreetMap contributors | Risk factors (distance to homes and water) |
@@ -23,6 +23,17 @@ detector for the Soviet well symbol.
 The 1954 sheets are NAD27 (polyconic). Everything in the app is WGS84. The
 NAD27 to WGS84 shift in Kern County is about 84 m, larger than the 40 m match
 radius, so every conversion goes through PROJ with the sheet's own CRS.
+
+## Los Angeles Basin
+Twelve 1949–1953 sheets: Long Beach, Torrance, Inglewood, Beverly Hills,
+Hollywood, Whittier, La Habra, Yorba Linda, Newport Beach, Seal Beach,
+Los Alamitos and Venice. Match rates against CalGEM run 66–93 % with a random
+baseline of 1–8 %. Downtown Los Angeles (1953), South Gate (1952) and Redondo
+Beach (1951) were tried and dropped: few wells, and 0–32 % matches, so their
+leads were lettering and building symbols. Urban sheets print a lot of
+lettering, so every Los Angeles lead was checked by eye: 171 of 522 were
+lettering, buildings, radio towers or a turning circle and are kept on record
+as dismissed (`ml/out/review.json`).
 
 ## What the detector numbers mean
 - **Matched**: share of detected symbols with a registry well within 40 m.

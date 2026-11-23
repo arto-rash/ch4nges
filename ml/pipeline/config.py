@@ -33,21 +33,20 @@ SHEETS = [
     {"id": "maricopa-1950", "region": "kern-county", "name": "Maricopa", "year": 1950, "scale": 24000, "url": BASE + "CA_Maricopa_101020_1950_24000_geo.tif", "bbox": (-119.5, 35.0, -119.375, 35.125)},
     {"id": "reward-1950", "region": "kern-county", "name": "Reward", "year": 1950, "scale": 24000, "url": BASE + "CA_Reward_294641_1950_24000_geo.tif", "bbox": (-119.75, 35.25, -119.625, 35.375)},
     {"id": "east-elk-hills-1954", "region": "kern-county", "name": "East Elk Hills", "year": 1954, "scale": 24000, "url": BASE + "CA_East%20Elk%20Hills_290153_1954_24000_geo.tif", "bbox": (-119.5, 35.25, -119.375, 35.375)},
-    # Los Angeles Basin
+    # Los Angeles Basin. Downtown Los Angeles (1953), South Gate (1952) and
+    # Redondo Beach (1951) were tried and left out: they hold few wells, and the
+    # detector matched the registry 0 to 32 % there, so their leads were noise.
     {"id": "long-beach-1949", "region": "los-angeles", "name": "Long Beach", "year": 1949, "scale": 24000, "url": BASE + "CA_Long%20Beach_292492_1949_24000_geo.tif", "bbox": (-118.25, 33.733, -118.125, 33.875)},
     {"id": "torrance-1951", "region": "los-angeles", "name": "Torrance", "year": 1951, "scale": 24000, "url": BASE + "CA_Torrance_300909_1951_24000_geo.tif", "bbox": (-118.375, 33.75, -118.25, 33.875)},
     {"id": "inglewood-1952", "region": "los-angeles", "name": "Inglewood", "year": 1952, "scale": 24000, "url": BASE + "CA_Inglewood_291571_1952_24000_geo.tif", "bbox": (-118.375, 33.875, -118.25, 34.0)},
     {"id": "beverly-hills-1950", "region": "los-angeles", "name": "Beverly Hills", "year": 1950, "scale": 24000, "url": BASE + "CA_Beverly%20Hills_288350_1950_24000_geo.tif", "bbox": (-118.5, 34.0, -118.375, 34.125)},
     {"id": "hollywood-1953", "region": "los-angeles", "name": "Hollywood", "year": 1953, "scale": 24000, "url": BASE + "CA_Hollywood_291373_1953_24000_geo.tif", "bbox": (-118.375, 34.0, -118.25, 34.125)},
-    {"id": "los-angeles-1953", "region": "los-angeles", "name": "Los Angeles", "year": 1953, "scale": 24000, "url": BASE + "CA_Los%20Angeles_292551_1953_24000_geo.tif", "bbox": (-118.25, 34.0, -118.125, 34.125)},
     {"id": "whittier-1951", "region": "los-angeles", "name": "Whittier", "year": 1951, "scale": 24000, "url": BASE + "CA_Whittier_301362_1951_24000_geo.tif", "bbox": (-118.125, 33.875, -118.0, 34.0)},
-    {"id": "south-gate-1952", "region": "los-angeles", "name": "South Gate", "year": 1952, "scale": 24000, "url": BASE + "CA_South%20gate_466407_1952_24000_geo.tif", "bbox": (-118.25, 33.875, -118.125, 34.0)},
     {"id": "la-habra-1952", "region": "los-angeles", "name": "La Habra", "year": 1952, "scale": 24000, "url": BASE + "CA_La%20Habra_291967_1952_24000_geo.tif", "bbox": (-118.0, 33.875, -117.875, 34.0)},
     {"id": "yorba-linda-1950", "region": "los-angeles", "name": "Yorba Linda", "year": 1950, "scale": 24000, "url": BASE + "CA_Yorba%20Linda_301455_1950_24000_geo.tif", "bbox": (-117.875, 33.875, -117.75, 34.0)},
     {"id": "newport-beach-1951", "region": "los-angeles", "name": "Newport Beach", "year": 1951, "scale": 24000, "url": BASE + "CA_Newport%20Beach_466031_1951_24000_geo.tif", "bbox": (-118.0, 33.583, -117.875, 33.75)},
     {"id": "seal-beach-1950", "region": "los-angeles", "name": "Seal Beach", "year": 1950, "scale": 24000, "url": BASE + "CA_Seal%20Beach_300379_1950_24000_geo.tif", "bbox": (-118.125, 33.625, -118.0, 33.75)},
     {"id": "los-alamitos-1950", "region": "los-angeles", "name": "Los Alamitos", "year": 1950, "scale": 24000, "url": BASE + "CA_Los%20Alamitos_292536_1950_24000_geo.tif", "bbox": (-118.125, 33.75, -118.0, 33.875)},
-    {"id": "redondo-beach-1951", "region": "los-angeles", "name": "Redondo Beach", "year": 1951, "scale": 24000, "url": BASE + "CA_Redondo%20Beach_294598_1951_24000_geo.tif", "bbox": (-118.5, 33.733, -118.375, 33.875)},
     {"id": "venice-1950", "region": "los-angeles", "name": "Venice", "year": 1950, "scale": 24000, "url": BASE + "CA_Venice_301115_1950_24000_geo.tif", "bbox": (-118.5, 33.875, -118.375, 34.0)},
 ]
 

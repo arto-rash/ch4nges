@@ -129,7 +129,10 @@ def score(confidence: float, registry_m: float, building_m: float, water_m: floa
 
 
 def main() -> None:
-    dets = [d for d in json.loads((OUT / "detections.json").read_text()) if not d["matched"]]
+    # Leads checked by eye and ruled out (review.json) need no risk score.
+    review_file = OUT / "review.json"
+    dismissed = set(json.loads(review_file.read_text())) if review_file.exists() else set()
+    dets = [d for d in json.loads((OUT / "detections.json").read_text()) if not d["matched"] and d["id"] not in dismissed]
     bbox = (
         min(s["bbox"][0] for s in SHEETS) - 0.01,
         min(s["bbox"][1] for s in SHEETS) - 0.01,
