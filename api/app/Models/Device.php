@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['serial', 'well_id', 'status', 'link', 'battery_pct', 'firmware', 'installed_at', 'last_seen_at', 'token_hash', 'is_demo'])]
+#[Fillable(['serial', 'well_id', 'scenario', 'status', 'link', 'battery_pct', 'firmware', 'installed_at', 'last_seen_at', 'token_hash', 'is_demo'])]
 #[Hidden(['token_hash'])]
 class Device extends Model
 {

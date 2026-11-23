@@ -14,7 +14,7 @@ const SAT = {
   attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
 };
 
-export function SatelliteLayer({ before = "roads-minor", opacity = 1 }: { before?: string; opacity?: number }) {
+export function SatelliteLayer({ before = "road-labels", opacity = 1 }: { before?: string; opacity?: number }) {
   const map = useMap();
   useEffect(() => {
     if (!map) return;

@@ -44,12 +44,14 @@ export function Explore() {
     const map = mapRef.current;
     if (!map || !r) return;
     const [w, s, e, n] = r.bounds;
-    map.fitBounds([[w, s], [e, n]], { padding: { top: 40, bottom: 40, left: window.innerWidth >= 1024 ? 340 : 20, right: 40 }, duration: animate ? 900 : 0 });
+    map.fitBounds([[w, s], [e, n]], { padding: { top: 40, bottom: 40, left: window.innerWidth >= 1024 ? 340 : 20, right: 40 }, duration: animate ? 300 : 0 });
   }, []);
 
   useEffect(() => {
-    if (ready) fit(region);
-  }, [region, fit, ready]);
+    if (ready) fit(region, false);
+    // only when the region changes, not on every data refresh
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [region?.slug, ready]);
 
   const countInView = useCallback(() => {
     const map = mapRef.current;

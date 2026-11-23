@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { SeriesChart } from "@/components/charts/series-chart";
 import { buttonClass } from "@/components/ui/button";
-import { DemoTag } from "@/components/ui/demo-tag";
 import { Empty, Field, Panel, PanelHeader, Skeleton, Stat } from "@/components/ui/panel";
 import { ScreeningBadge, SeverityBadge, StatusBadge, severityColor } from "@/components/ui/status";
 import { api } from "@/lib/api";
@@ -44,7 +43,6 @@ export function Dossier() {
           <h1 className="tnum font-display text-[40px] sm:text-[48px]">{w.code}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-dim">
             <StatusBadge status={w.status} />
-            {w.is_demo && <DemoTag />}
             <span>{[w.region?.name, w.field].filter(Boolean).join(" · ")}</span>
           </div>
         </div>

@@ -18,9 +18,8 @@ class AlertRules
     {
         $cfg = config('ch4nges.alerts');
         $well = $device->well;
-        if (! $well) {
-            return [];
-        }
+        // A bench unit has no well; its scenario says what it stands in for.
+        $plugged = in_array($well?->status, ['plugged', 'verified'], true) || $device->scenario === 'post_plug';
         $found = [];
 
         if (($reading->ch4_pct ?? 0) > $cfg['cap_ch4_pct']) {
@@ -46,7 +45,7 @@ class AlertRules
             }
         }
 
-        if (in_array($well->status, ['plugged', 'verified'], true) && ($reading->leak_rate_gph ?? 0) > $cfg['post_plug_gph']) {
+        if ($plugged && ($reading->leak_rate_gph ?? 0) > $cfg['post_plug_gph']) {
             $found[] = ['post_plug', 'critical', 'Methane after plugging: the plug needs checking', $reading->leak_rate_gph, $cfg['post_plug_gph']];
         }
 
@@ -64,7 +63,7 @@ class AlertRules
                 continue;
             }
             $created[] = Alert::create([
-                'well_id' => $well->id,
+                'well_id' => $well?->id,
                 'device_id' => $device->id,
                 'rule' => $rule,
                 'severity' => $severity,

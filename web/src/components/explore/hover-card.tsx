@@ -17,7 +17,6 @@ export function HoverCard({ hover }: { hover: Hover }) {
         <div className="mt-1 text-[12px] text-dim">
           {t("explore.risk")} <span className="tnum font-medium text-text">{hover.risk}</span>
           <span className="text-faint"> / 100</span>
-          {hover.demo && <span className="ml-2 text-faint">· {t("app.demoData")}</span>}
         </div>
       )}
     </div>

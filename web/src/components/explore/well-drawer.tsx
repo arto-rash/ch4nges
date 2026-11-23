@@ -6,16 +6,15 @@ import type { Map as MlMap } from "maplibre-gl";
 import Link from "next/link";
 import { useEffect } from "react";
 import { MapCrop } from "@/components/well/map-crop";
-import { RiskMeter } from "@/components/well/risk";
 import { buttonClass } from "@/components/ui/button";
-import { DemoTag } from "@/components/ui/demo-tag";
-import { Field, Skeleton } from "@/components/ui/panel";
+import { Skeleton } from "@/components/ui/panel";
 import { ScreeningBadge, StatusBadge } from "@/components/ui/status";
 import { api } from "@/lib/api";
-import { coord, distance, leak, pct } from "@/lib/format";
+import { distance, leak } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { WellDetail } from "@/lib/types";
 
+/** Compact well card. Sized to its content; the map stays where you left it. */
 export function WellDrawer({ code, onClose, map }: { code: string; onClose: () => void; map: MlMap | null }) {
   const { data: w, isLoading, isError } = useQuery({ queryKey: ["well", code], queryFn: () => api<{ data: WellDetail }>(`wells/${code}`).then((r) => r.data) });
 
@@ -25,66 +24,64 @@ export function WellDrawer({ code, onClose, map }: { code: string; onClose: () =
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  useEffect(() => {
-    if (!w || !map) return;
-    if (!map.getBounds().contains([w.lng, w.lat])) map.easeTo({ center: [w.lng, w.lat], zoom: Math.max(map.getZoom(), 14), duration: 700 });
-  }, [w, map]);
+  const nums = w
+    ? ([
+        w.risk !== null && [t("explore.risk"), String(w.risk)],
+        w.nearest_building_m !== null && [t("explore.homes"), distance(w.nearest_building_m)],
+        w.nearest_water_m !== null && [t("explore.water"), distance(w.nearest_water_m)],
+        w.latest_leak_gph !== null && [t("well.leakRate"), `${leak(w.latest_leak_gph)} g/h`],
+      ].filter(Boolean) as [string, string][])
+    : [];
 
   return (
     <aside
       aria-label={t("well.dossier")}
-      className="anim-rise absolute inset-x-2 bottom-2 z-20 flex max-h-[62%] flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-2xl shadow-black/20 lg:inset-x-auto lg:top-3 lg:right-3 lg:bottom-3 lg:max-h-none lg:w-[360px]"
+      className="anim-rise absolute inset-x-2 bottom-2 z-20 flex max-h-[70%] flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-2xl shadow-black/20 lg:inset-x-auto lg:top-3 lg:right-3 lg:bottom-auto lg:max-h-[calc(100%-24px)] lg:w-[340px]"
     >
-      <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+      <header className="flex items-start justify-between gap-3 px-4 pt-4">
         <div className="min-w-0">
-          <div className="eyebrow">{w ? t(`origin.${w.origin}`) : " "}</div>
-          <h2 className="tnum mt-0.5 font-mono text-[17px] font-medium">{code}</h2>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {w && <StatusBadge status={w.status} />}
-            {w?.is_demo && <DemoTag />}
-          </div>
+          <h2 className="tnum font-display text-[24px]">{code}</h2>
+          {w && (
+            <div className="mt-1.5 flex items-center gap-2 text-[13px] text-dim">
+              <StatusBadge status={w.status} className="text-[13px] text-text" />
+              <span aria-hidden>·</span>
+              <span>{w.field ?? t(`origin.${w.origin}`)}</span>
+            </div>
+          )}
         </div>
-        <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid size-8 shrink-0 place-items-center rounded-lg text-dim hover:bg-panel-hover hover:text-text">
+        <button type="button" onClick={onClose} aria-label={t("common.close")} className="-mt-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-dim hover:bg-panel-hover hover:text-text">
           <X className="size-4" />
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+      <div className="min-h-0 overflow-y-auto px-4 pt-4 pb-4">
         {isLoading && (
           <div className="flex flex-col gap-3">
-            <Skeleton className="aspect-square w-full" />
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="aspect-[4/3] w-full" />
+            <Skeleton className="h-10 w-full" />
           </div>
         )}
-        {isError && <p className="py-6 text-center text-[13px] text-dim">{t("well.notFound")}</p>}
+        {isError && <p className="py-4 text-[14px] text-dim">{t("well.notFound")}</p>}
         {w && (
-          <div className="flex flex-col gap-4">
-            {w.detection?.sheet && (
-              <div>
-                <MapCrop code={w.code} year={w.detection.sheet.year} />
-                <div className="mt-2 flex justify-between text-[12px] text-dim">
-                  <span>{t("well.mapCrop", { year: w.detection.sheet.year })} · {w.detection.sheet.name}</span>
-                  {w.detection.confidence !== null && <span className="tnum">{pct(w.detection.confidence)}</span>}
-                </div>
+          <>
+            {w.detection?.sheet && <MapCrop code={w.code} year={w.detection.sheet.year} className="aspect-[4/3] [&_img]:aspect-[4/3]" />}
+            {nums.length > 0 && (
+              <dl className={`grid gap-3 ${w.detection?.sheet ? "mt-4" : ""}`} style={{ gridTemplateColumns: `repeat(${Math.min(nums.length, 3)}, minmax(0, 1fr))` }}>
+                {nums.slice(0, 3).map(([label, value]) => (
+                  <div key={label}>
+                    <dd className="tnum font-display text-[20px] leading-none">{value}</dd>
+                    <dt className="mt-1.5 text-[12.5px] text-dim">{label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {(w.registry || w.screening) && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-dim">
+                {w.registry && <span className="tnum font-mono text-[12px]">API {w.registry.api}{w.registry.status ? ` · ${w.registry.status}` : ""}</span>}
+                {w.screening && <ScreeningBadge value={w.screening} className="text-[13px] text-text" />}
               </div>
             )}
-
-            {w.risk !== null && <RiskMeter score={w.risk} />}
-
-            <dl className="divide-y divide-line">
-              {w.field && <Field label={t("well.field")} value={w.field} />}
-              {w.registry && <Field label={t("well.registry")} value={<span className="tnum font-mono text-[12px]">API {w.registry.api}</span>} />}
-              {w.registry?.status && <Field label={t("explore.statuses")} value={w.registry.status} />}
-              {w.operator && <Field label={t("well.operator")} value={<span className="line-clamp-1">{w.operator}</span>} />}
-              {w.detection && w.origin === "map" && (
-                <Field label={t("well.nearestRegistry")} value={w.detection.nearest_registry_m ? distance(w.detection.nearest_registry_m) : t("well.noneWithin", { m: 500 })} />
-              )}
-              {w.latest_leak_gph !== null && <Field label={t("well.latestLeak")} value={<span className="tnum">{leak(w.latest_leak_gph)} g/h</span>} />}
-              {w.screening && <Field label={t("well.screening")} value={<ScreeningBadge value={w.screening} />} />}
-              <Field label={t("well.coordinates")} value={<span className="tnum font-mono text-[11.5px]">{coord(w.lat, w.lng)}</span>} />
-            </dl>
-          </div>
+          </>
         )}
       </div>
 
@@ -93,12 +90,7 @@ export function WellDrawer({ code, onClose, map }: { code: string; onClose: () =
           {t("explore.openDossier")}
           <ArrowUpRight />
         </Link>
-        <button
-          type="button"
-          className={buttonClass("secondary", "icon")}
-          aria-label={t("explore.flyTo")}
-          onClick={() => w && map?.easeTo({ center: [w.lng, w.lat], zoom: 17, duration: 800 })}
-        >
+        <button type="button" className={buttonClass("secondary", "icon")} aria-label={t("explore.flyTo")} onClick={() => w && map?.jumpTo({ center: [w.lng, w.lat], zoom: Math.max(map.getZoom(), 16) })}>
           <Crosshair />
         </button>
       </footer>

@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { DemoTag } from "@/components/ui/demo-tag";
 import { Panel, Skeleton } from "@/components/ui/panel";
 import { api } from "@/lib/api";
 import { num } from "@/lib/format";
@@ -16,12 +15,12 @@ interface ImpactData {
   sheets: number;
   measured: { plugged_with_readings: number; g_per_hour: number; t_ch4_per_year: number; t_co2e_per_year: number };
   modelled: {
-    sealed_wells: number;
+    basis_wells: number;
     central: { t_ch4_per_year: number; t_co2e_per_year: number; cars: number };
     low: { t_ch4_per_year: number; t_co2e_per_year: number; cars: number };
     assumptions: string[];
   };
-  regions: { slug: string; name: string; is_demo: boolean; wells: number; candidates: number; sealed: number }[];
+  regions: { slug: string; name: string; wells: number; candidates: number; sealed: number }[];
   detector: { slug: string; name: string; year: number; metrics: { detections: number } | null }[];
 }
 
@@ -63,20 +62,27 @@ export function Impact() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel className="p-5">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[15px] font-semibold">{t("impact.measured")}</h2>
-            <DemoTag />
-          </div>
-          <div className="mt-5 flex items-baseline gap-2">
-            <span className="tnum font-display text-[52px] leading-none">{num(data.measured.t_ch4_per_year, 2)}</span>
-            <span className="text-[15px] text-dim">t CH₄ / yr</span>
-          </div>
-          <p className="tnum mt-3 text-[14px] text-dim">
-            {num(data.measured.t_co2e_per_year, 1)} t CO₂e · {num(data.measured.g_per_hour, 1)} g/h · {data.measured.plugged_with_readings} {t("common.wells")}
-          </p>
+          <h2 className="text-[15px] font-semibold">{t("impact.measured")}</h2>
+          {data.measured.plugged_with_readings > 0 ? (
+            <>
+              <div className="mt-5 flex items-baseline gap-2">
+                <span className="tnum font-display text-[52px] leading-none">{num(data.measured.t_ch4_per_year, 2)}</span>
+                <span className="text-[15px] text-dim">t CH₄ / yr</span>
+              </div>
+              <p className="tnum mt-3 text-[14px] text-dim">
+                {num(data.measured.t_co2e_per_year, 1)} t CO₂e · {num(data.measured.g_per_hour, 1)} g/h · {data.measured.plugged_with_readings} {t("common.wells")}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="tnum mt-5 font-display text-[52px] leading-none text-faint">0</div>
+              <p className="mt-3 text-[14px] text-dim">{t("impact.noMeasured")}</p>
+            </>
+          )}
         </Panel>
         <Panel className="p-5">
           <h2 className="text-[15px] font-semibold">{t("impact.modelled")}</h2>
+          <p className="mt-1 text-[13px] text-dim">{t("impact.potentialOf", { n: num(data.modelled.basis_wells) })}</p>
           <div className="mt-5 grid grid-cols-2 gap-6">
             {(["central", "low"] as const).map((k) => (
               <div key={k}>
@@ -115,7 +121,7 @@ export function Impact() {
               {data.regions.map((r) => (
                 <tr key={r.slug} className="border-b border-line last:border-0">
                   <td className="px-4 py-3">
-                    <span className="font-semibold">{r.name}</span> {r.is_demo && <DemoTag compact className="ml-1 align-middle" />}
+                    <span className="font-semibold">{r.name}</span>
                   </td>
                   <td className="px-4 py-3 text-right">{num(r.wells)}</td>
                   <td className="px-4 py-3 text-right text-candidate">{num(r.candidates)}</td>

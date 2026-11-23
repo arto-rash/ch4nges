@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/controls";
-import { DemoTag } from "@/components/ui/demo-tag";
 import { Empty, Panel, Skeleton } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
 import { ScreeningBadge, StatusDot } from "@/components/ui/status";
@@ -78,7 +77,6 @@ export function FieldApp() {
                     ) : (
                       <span className="tnum block text-[14px] font-semibold">{w.risk ?? "–"}</span>
                     )}
-                    {w.is_demo && <span className="text-[11px] text-faint">{t("app.demoData")}</span>}
                   </span>
                 </button>
               </li>
@@ -164,7 +162,6 @@ function VisitForm({ code, pos, onPos, onBack }: { code: string; pos: Pos | null
           <h2 className="tnum font-display text-[32px]">{code}</h2>
           <div className="mt-1 flex items-center gap-2 text-[14px] text-dim">
             {well.data?.field}
-            {well.data?.is_demo && <DemoTag />}
           </div>
         </div>
       </div>

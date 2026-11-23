@@ -46,5 +46,9 @@ sudo_ nginx -t
 sudo_ systemctl reload nginx
 sudo_ supervisorctl reread >/dev/null
 sudo_ supervisorctl update
-sudo_ supervisorctl restart ch4nges-web ch4nges-ml ch4nges-sim
+sudo_ supervisorctl restart 'ch4nges:*'
+# Let CI deploys restart the app (and nothing else) without a password.
+printf '%s\n' 'forge ALL=(root) NOPASSWD: /usr/bin/supervisorctl restart ch4nges\:*' > /tmp/ch4nges-sudoers
+sudo_ visudo -cf /tmp/ch4nges-sudoers >/dev/null && sudo_ install -m 440 /tmp/ch4nges-sudoers /etc/sudoers.d/ch4nges
+rm -f /tmp/ch4nges-sudoers
 echo "deployed"

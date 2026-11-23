@@ -83,7 +83,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                           <MapPin className="size-4 text-dim" aria-hidden />
                           {r.name}
                           <span className="text-dim">{r.country}</span>
-                          <span className="ml-auto text-[12px] text-faint">{r.is_demo ? t("app.demoData") : t("app.realData")}</span>
                         </Item>
                       ))}
                     </Command.Group>

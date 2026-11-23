@@ -17,7 +17,7 @@ residual leak after plugging, and one a weak battery.
 
     python -m sim.sentinel seed    write two weeks of history for the API seeders
     python -m sim.sentinel live    post a new reading for each device every few seconds
-    python -m sim.sentinel spike SN-0003    one sudden leak on one device
+    python -m sim.sentinel spike SIM-03     one sudden leak on one bench unit
 """
 
 from __future__ import annotations
@@ -133,6 +133,6 @@ if __name__ == "__main__":
     if mode == "seed":
         seed()
     elif mode == "spike":
-        spike(sys.argv[2] if len(sys.argv) > 2 else "SN-0003")
+        spike(sys.argv[2] if len(sys.argv) > 2 else "SIM-03")
     else:
         live()

@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SeriesChart } from "@/components/charts/series-chart";
 import { Button } from "@/components/ui/button";
-import { DemoTag } from "@/components/ui/demo-tag";
+import { SimTag } from "@/components/ui/demo-tag";
 import { Empty, Panel, PanelHeader, Skeleton, Stat } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
 import { SeverityBadge, StatusDot, severityColor } from "@/components/ui/status";
@@ -32,7 +32,7 @@ export function Monitoring() {
     <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-8 lg:py-8">
       <div className="flex items-center gap-3">
         <h1 className="font-display text-[40px]">{t("monitoring.title")}</h1>
-        {devices.data?.some((d) => d.is_demo) && <DemoTag />}
+        {devices.data?.some((d) => d.is_demo) && <SimTag />}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_360px]">
@@ -74,8 +74,7 @@ function DeviceCard({ d, active, onClick }: { d: DeviceRow; active: boolean; onC
       </div>
       <div className="mt-1.5 flex items-center justify-between text-[12px] text-dim">
         <span className="flex items-center gap-1.5 truncate">
-          {d.well && <StatusDot status={d.well.status} />}
-          {d.well?.code}
+          {d.well ? <><StatusDot status={d.well.status} />{d.well.code}</> : d.scenario ? t(`monitoring.scenario.${d.scenario}` as never) : null}
         </span>
         <span className="flex items-center gap-1">
           {(d.battery_pct ?? 100) < 20 ? <BatteryLow className="size-3.5 text-danger" aria-hidden /> : <BatteryMedium className="size-3.5" aria-hidden />}
@@ -97,7 +96,7 @@ function DeviceDetail({ d }: { d: DeviceRow }) {
   const markers = (data?.alerts ?? []).map((a) => ({ t: new Date(a.triggered_at), color: severityColor(a.severity), label: `${dateTime(a.triggered_at)} · ${a.message}` }));
   const series = (k: keyof Reading) => rows.map((r) => ({ t: new Date(r.t), v: r[k] as number | null }));
   const last = rows.at(-1);
-  const plugged = d.well?.status === "plugged" || d.well?.status === "verified";
+  const plugged = d.well?.status === "plugged" || d.well?.status === "verified" || d.scenario === "post_plug";
 
   return (
     <Panel>
@@ -106,11 +105,13 @@ function DeviceDetail({ d }: { d: DeviceRow }) {
           <span className="flex items-center gap-2">
             <Radio className="size-4 text-monitored" aria-hidden />
             <span className="tnum font-mono">{d.serial}</span>
-            {d.well && (
+            {d.well ? (
               <Link href={`/wells/${d.well.code}`} className="font-normal text-dim hover:text-text">
                 · {d.well.code} {d.well.region_name ? `· ${d.well.region_name}` : ""}
               </Link>
-            )}
+            ) : d.scenario ? (
+              <span className="font-normal text-dim">· {t(`monitoring.scenario.${d.scenario}` as never)}</span>
+            ) : null}
           </span>
         }
         aside={<Segmented size="sm" label="Range" value={range} onChange={setRange} options={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`monitoring.range.${r}`) }))} />}
@@ -168,7 +169,7 @@ function AlertsInbox() {
       {data?.data.length === 0 && <Empty icon={<Check />} title={t("monitoring.noAlerts")} />}
       <ul className="divide-y divide-line">
         {data?.data.map((a) => (
-          <li key={a.id} className="px-4 py-3" style={{ boxShadow: `inset 2px 0 0 ${severityColor(a.severity)}` }}>
+          <li key={a.id} className="px-4 py-3">
             <div className="flex items-center gap-2">
               <SeverityBadge value={a.severity} />
               <span className="text-[12px] text-faint">{ago(a.triggered_at)}</span>
@@ -176,8 +177,8 @@ function AlertsInbox() {
             <p className="mt-1.5 text-[14px] leading-snug">{a.message}</p>
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="text-[13px] text-dim">
-                {a.well && <Link href={`/wells/${a.well.code}`} className="tnum font-mono hover:text-text">{a.well.code}</Link>}
-                {a.device && <span className="tnum font-mono"> · {a.device}</span>}
+                {a.well && <Link href={`/wells/${a.well.code}`} className="tnum font-mono hover:text-text">{a.well.code} · </Link>}
+                {a.device && <span className="tnum font-mono">{a.device}</span>}
               </span>
               {can(user, ...FIELD) && (
                 <Button size="sm" variant="ghost" onClick={() => ack.mutate(a.id)} disabled={ack.isPending}>

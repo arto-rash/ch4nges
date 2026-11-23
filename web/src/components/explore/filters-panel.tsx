@@ -3,7 +3,6 @@
 import type { FeatureCollection, Point } from "geojson";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DemoTag } from "@/components/ui/demo-tag";
 import { Slider, Switch } from "@/components/ui/controls";
 import { Segmented } from "@/components/ui/segmented";
 import { StatusDot } from "@/components/ui/status";
@@ -35,12 +34,25 @@ export function FiltersPanel({
   const st = useExplore();
   const [open, setOpen] = useState(true);
   const region = regions.find((r) => r.slug === st.region);
+  // Counts for the selected region only.
   const byStatus = useMemo(() => {
     const c: Partial<Record<WellStatus, number>> = {};
-    counts?.features.forEach((f) => (c[f.properties.status] = (c[f.properties.status] ?? 0) + 1));
+    const [w, s, e, n] = region?.bounds ?? [-180, -90, 180, 90];
+    counts?.features.forEach((f) => {
+      const [x, y] = f.geometry.coordinates;
+      if (x >= w && x <= e && y >= s && y <= n) c[f.properties.status] = (c[f.properties.status] ?? 0) + 1;
+    });
     return c;
-  }, [counts]);
+  }, [counts, region]);
   const year = sheets[0]?.year ?? 1954;
+  const regionCount = useMemo(() => {
+    if (!region || !counts) return 0;
+    const [w, s, e, n] = region.bounds;
+    return counts.features.filter((f) => {
+      const [x, y] = f.geometry.coordinates;
+      return x >= w && x <= e && y >= s && y <= n;
+    }).length;
+  }, [region, counts]);
 
   return (
     <section
@@ -75,7 +87,7 @@ export function FiltersPanel({
               options={regions.map((r) => ({ value: r.slug, label: r.name }))}
               className="w-full"
             />
-            {region?.is_demo && <DemoTag className="mt-2.5" />}
+            {!loading && (counts?.features.length ?? 0) > 0 && region && regionCount === 0 && <p className="mt-2.5 text-[13px] text-dim">{t("explore.noWells")}</p>}
           </Section>
 
           <Section>

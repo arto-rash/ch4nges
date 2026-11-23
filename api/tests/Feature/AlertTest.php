@@ -48,6 +48,14 @@ class AlertTest extends Ch4ngesTestCase
         $this->assertTrue(Alert::where('rule', 'spike')->exists());
     }
 
+    public function test_bench_unit_without_a_well_still_raises_alerts(): void
+    {
+        $device = \App\Models\Device::create(['serial' => 'SIM-T', 'scenario' => 'post_plug', 'token_hash' => hash('sha256', 'secret'), 'is_demo' => true]);
+
+        $this->ingest('SIM-T', ['leak_rate_gph' => 0.3])->assertCreated()->assertJsonPath('alerts', 1);
+        $this->assertNull(Alert::first()->well_id);
+    }
+
     public function test_acknowledge(): void
     {
         $device = $this->device($this->well(['status' => 'plugged']));

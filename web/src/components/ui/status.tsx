@@ -14,19 +14,16 @@ const statusVar: Record<WellStatus, string> = {
 
 export const statusColor = (s: WellStatus) => statusVar[s];
 
+/** A small flat square in the status colour. No glow, no pill. */
 export function StatusDot({ status, className }: { status: WellStatus; className?: string }) {
-  return <span aria-hidden className={cn("inline-block size-2 shrink-0 rounded-full", className)} style={{ background: statusVar[status] }} />;
+  return <span aria-hidden className={cn("inline-block size-2 shrink-0 rounded-[2px]", className)} style={{ background: statusVar[status] }} />;
 }
 
-/** Colour is never the only signal: the dot always comes with its word. */
+/** Status as a word with its colour swatch. Colour is never the only signal. */
 export function StatusBadge({ status, className }: { status: WellStatus; className?: string }) {
-  const c = statusVar[status];
   return (
-    <span
-      className={cn("inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium whitespace-nowrap", className)}
-      style={{ background: `color-mix(in srgb, ${c} 14%, transparent)`, color: "var(--text)" }}
-    >
-      <StatusDot status={status} />
+    <span className={cn("inline-flex items-center gap-2 text-[14px] font-semibold whitespace-nowrap", className)}>
+      <StatusDot status={status} className="size-2.5" />
       {t(`status.${status}`)}
     </span>
   );
@@ -36,10 +33,9 @@ const screeningTone: Record<Screening, string> = { non_detect: "var(--ok)", dete
 
 export function ScreeningBadge({ value, className }: { value: Screening | null; className?: string }) {
   if (!value) return <span className="text-faint">–</span>;
-  const c = screeningTone[value];
   return (
-    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-[12px] font-medium whitespace-nowrap", className)} style={{ borderColor: `color-mix(in srgb, ${c} 45%, transparent)` }}>
-      <span aria-hidden className="size-1.5 rounded-full" style={{ background: c }} />
+    <span className={cn("inline-flex items-center gap-2 font-medium whitespace-nowrap", className)}>
+      <span aria-hidden className="h-3 w-[3px] rounded-full" style={{ background: screeningTone[value] }} />
       {t(`screening.${value}`)}
     </span>
   );
@@ -48,9 +44,8 @@ export function ScreeningBadge({ value, className }: { value: Screening | null; 
 const severityTone: Record<Severity, string> = { critical: "var(--danger)", warning: "var(--warning)", info: "var(--info)" };
 
 export function SeverityBadge({ value }: { value: Severity }) {
-  const c = severityTone[value];
   return (
-    <span className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[11px] font-semibold tracking-wide uppercase" style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}>
+    <span className="text-[12.5px] font-semibold" style={{ color: severityTone[value] }}>
       {t(`severity.${value}`)}
     </span>
   );

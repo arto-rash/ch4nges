@@ -13,17 +13,17 @@ class RegionSeeder extends Seeder
             'name' => 'Kern County',
             'country' => 'United States',
             'kind' => 'validation',
-            'bounds' => [-119.13, 35.37, -118.99, 35.63],
-            'summary' => 'Real data. Three 1954 USGS sheets over the Kern River and Kern Front oil fields, checked against the California state well registry (CalGEM).',
+            'bounds' => [-119.76, 34.99, -118.86, 35.64],
+            'summary' => 'USGS sheets from 1950 to 1954 over the Kern River, Kern Front, Midway-Sunset and Elk Hills oil fields, checked against the California state well registry (CalGEM).',
             'is_demo' => false,
         ]);
         Region::updateOrCreate(['slug' => 'absheron'], [
             'name' => 'Absheron',
             'country' => 'Azerbaijan',
             'kind' => 'pilot',
-            'bounds' => [49.78, 40.28, 50.06, 40.5],
-            'summary' => 'Planned pilot. Wells, visits and Sentinel readings here are demo data that show the workflow, not measurements.',
-            'is_demo' => true,
+            'bounds' => [49.8, 40.3, 50.1, 40.55],
+            'summary' => 'Balakhani, Sabunchu, Ramana, Surakhani and Bibiheybat: oil fields since the 1870s. No open well records exist yet; wells appear here as historical sheets are added.',
+            'is_demo' => false,
         ]);
     }
 }

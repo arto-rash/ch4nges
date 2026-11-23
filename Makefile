@@ -10,7 +10,7 @@ setup:
 	cd ml && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 	cd web && npm install
 
-# Download 3 USGS sheets + the CalGEM registry, detect symbols, score risk (about 10 min).
+# Download 9 USGS sheets + the CalGEM registry, detect symbols, score risk (about 25 min).
 pipeline:
 	cd ml && .venv/bin/python -m pipeline.fetch && .venv/bin/python -m pipeline.run && .venv/bin/python -m pipeline.evaluate && .venv/bin/python -m pipeline.risk
 
@@ -24,13 +24,13 @@ ml:
 web:
 	cd web && npx next dev --port 3040
 
-# Live Sentinel readings every few seconds, so Monitoring moves during a demo.
+# Simulated bench readings every few seconds, so Monitoring moves during a demo.
 sim:
 	cd ml && .venv/bin/python -m sim.sentinel live
 
-# One sudden leak on SN-0003: an alert appears within seconds.
+# One sudden leak on bench unit SIM-03: an alert appears within seconds.
 spike:
-	cd ml && .venv/bin/python -m sim.sentinel spike SN-0003
+	cd ml && .venv/bin/python -m sim.sentinel spike SIM-03
 
 test:
 	cd api && php artisan test

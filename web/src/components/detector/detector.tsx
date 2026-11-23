@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { FeatureCollection, Point } from "geojson";
 import type { Map as MlMap } from "maplibre-gl";
-import { ScanSearch } from "lucide-react";
+import { ChevronDown, ScanSearch } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { usePipelineWells, useRegistryWells } from "@/components/explore/use-wells";
@@ -13,7 +13,6 @@ import { SheetOverlay } from "@/components/map/sheet-overlay";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/controls";
 import { Panel } from "@/components/ui/panel";
-import { Segmented } from "@/components/ui/segmented";
 import { ApiError, api } from "@/lib/api";
 import { num } from "@/lib/format";
 import { m, t } from "@/lib/i18n";
@@ -126,7 +125,27 @@ function SheetViewer({ sheet, sheets, onSheet }: { sheet: Sheet; sheets: Sheet[]
   return (
     <Panel className="mt-6 overflow-hidden">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-3 py-2.5">
-        <Segmented label={t("detector.sheets")} value={sheet.slug} onChange={(v) => { onSheet(v); setLive([]); const sh = sheets.find((x) => x.slug === v); if (sh && mapRef.current) mapRef.current.fitBounds([[sh.bounds[0], sh.bounds[1]], [sh.bounds[2], sh.bounds[3]]], { padding: 20, duration: 600 }); }} options={sheets.map((x) => ({ value: x.slug, label: x.name }))} />
+        <label className="relative">
+          <span className="sr-only">{t("detector.sheets")}</span>
+          <select
+            value={sheet.slug}
+            onChange={(e) => {
+              const v = e.target.value;
+              onSheet(v);
+              setLive([]);
+              const sh = sheets.find((x) => x.slug === v);
+              if (sh && mapRef.current) mapRef.current.fitBounds([[sh.bounds[0], sh.bounds[1]], [sh.bounds[2], sh.bounds[3]]], { padding: 20, duration: 0 });
+            }}
+            className="h-8 appearance-none rounded-lg border border-line bg-bg-sunken pr-8 pl-3 text-[13px] font-medium text-text hover:border-line-strong"
+          >
+            {sheets.map((x) => (
+              <option key={x.slug} value={x.slug}>
+                {x.name} {x.year}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute top-2 right-2.5 size-4 text-dim" aria-hidden />
+        </label>
         <div className="flex w-40 items-center gap-2">
           <Slider label={t("explore.opacity")} value={Math.round(opacity * 100)} onChange={(v) => setOpacity(v / 100)} />
         </div>

@@ -109,6 +109,8 @@ return new class extends Migration
             $table->id();
             $table->string('serial')->unique();
             $table->foreignId('well_id')->nullable()->constrained()->nullOnDelete();
+            // Simulated bench units carry a scenario (steady, sour, spike, post_plug, battery) instead of a real well.
+            $table->string('scenario')->nullable();
             $table->string('status')->default('online');
             $table->string('link')->default('lora');
             $table->unsignedTinyInteger('battery_pct')->nullable();
@@ -138,7 +140,7 @@ return new class extends Migration
 
         Schema::create('alerts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('well_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('well_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('device_id')->nullable()->constrained()->nullOnDelete();
             $table->string('rule');
             $table->string('severity');

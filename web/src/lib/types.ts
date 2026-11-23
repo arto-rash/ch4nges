@@ -90,6 +90,7 @@ export interface Visit {
 
 export interface Device {
   serial: string;
+  scenario: string | null;
   status: string;
   link: string;
   battery_pct: number | null;

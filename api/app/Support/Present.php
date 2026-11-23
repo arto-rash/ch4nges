@@ -100,6 +100,7 @@ class Present
     {
         return [
             'serial' => $d->serial,
+            'scenario' => $d->scenario,
             'status' => $d->status,
             'link' => $d->link,
             'battery_pct' => $d->battery_pct,

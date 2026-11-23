@@ -21,8 +21,8 @@ interface ExploreState {
 
 /** Explore screen state, kept across navigation so going back to the map restores the view. */
 export const useExplore = create<ExploreState>((set) => ({
-  region: "kern-county",
-  basemap: "map",
+  region: "absheron",
+  basemap: "satellite",
   overlay: false,
   opacity: 0.8,
   registry: true,

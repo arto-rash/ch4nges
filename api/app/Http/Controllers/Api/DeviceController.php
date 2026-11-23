@@ -72,7 +72,7 @@ class DeviceController extends Controller
         unset($data['serial']);
         $reading = $device->readings()->create($data + ['measured_at' => $data['measured_at'] ?? now()]);
         $device->update(['last_seen_at' => $reading->measured_at, 'battery_pct' => $reading->battery_pct ?? $device->battery_pct, 'status' => 'online']);
-        if ($reading->leak_rate_gph !== null && $device->well) {
+        if ($reading->leak_rate_gph !== null && $device->well && ! $device->is_demo) {
             $device->well->update(['latest_leak_gph' => $reading->leak_rate_gph]);
         }
         $alerts = AlertRules::evaluate($device->fresh('well'), $reading);

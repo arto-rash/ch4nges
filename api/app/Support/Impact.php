@@ -29,7 +29,10 @@ class Impact
         $measuredGph = $events->sum(fn ($e) => max(0, $e->leak_before_gph - $e->leak_after_gph));
         $measuredT = $measuredGph * 8760 / 1_000_000;
 
-        $model = fn (string $case) => $sealed * $cfg['high_priority_t_ch4_per_year'][$case];
+        // Potential: what sealing today's candidates would avoid, if they leak like
+        // high-priority wells. An upper bound until visits measure them.
+        $candidates = (int) ($byStatus['candidate'] ?? 0);
+        $model = fn (string $case) => $candidates * $cfg['high_priority_t_ch4_per_year'][$case];
 
         return [
             'wells' => [
@@ -47,13 +50,13 @@ class Impact
                 't_co2e_per_year' => round($measuredT * $cfg['gwp100'], 1),
             ],
             'modelled' => [
-                'sealed_wells' => $sealed,
+                'basis_wells' => $candidates,
                 'central' => ['t_ch4_per_year' => round($model('central'), 1), 't_co2e_per_year' => round($model('central') * $cfg['gwp100']), 'cars' => (int) round($model('central') * $cfg['gwp100'] / $cfg['car_t_co2_per_year'])],
                 'low' => ['t_ch4_per_year' => round($model('low'), 1), 't_co2e_per_year' => round($model('low') * $cfg['gwp100']), 'cars' => (int) round($model('low') * $cfg['gwp100'] / $cfg['car_t_co2_per_year'])],
                 'assumptions' => [
                     'Abandoned wells emit 3.5 Mt of methane a year (IEA Global Methane Tracker 2026); the low case uses 0.4 Mt from a bottom-up inventory.',
                     'The worst 10 % of wells cause 70 % of emissions. USGS says "most"; 70 % is our assumption.',
-                    'Wells we prioritise for plugging are assumed to be high-priority wells.',
+                    'Every candidate is assumed to leak like a high-priority well. That is an upper bound until site visits measure them.',
                     '1 t of methane = 29.8 t CO₂e over 100 years (IPCC AR6). One car = 4.6 t CO₂ a year (US EPA).',
                 ],
             ],

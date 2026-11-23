@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /** Local and demo data only. Never run in production. */
+    /** Users, regions, the real pipeline data and the simulated Sentinel bench. Never run in production. */
     public function run(): void
     {
         if (app()->isProduction()) {
@@ -19,8 +19,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             RegionSeeder::class,
             KernCountySeeder::class,
-            AbsheronDemoSeeder::class,
-            SentinelDemoSeeder::class,
+            SentinelBenchSeeder::class,
         ]);
     }
 }

@@ -45,8 +45,8 @@ export function WellsLayer({
   const ink = INK[theme];
   useGeoJson("wells", data, {
     cluster: true,
-    clusterRadius: 42,
-    clusterMaxZoom: 13,
+    clusterRadius: 30,
+    clusterMaxZoom: 10,
     clusterProperties: { cand: ["+", ["case", ["==", ["get", "status"], "candidate"], 1, 0]] },
   });
 
@@ -117,7 +117,7 @@ export function WellsLayer({
       const f = e.features?.[0];
       if (!f) return;
       const zoom = await (map.getSource("wells") as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id);
-      map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: zoom + 0.3, duration: 450 });
+      map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: Math.max(zoom, map.getZoom() + 2), duration: 250 });
     };
     map.on("mousemove", "wells-point", enter);
     map.on("mouseleave", "wells-point", leave);
@@ -147,7 +147,7 @@ export function RegistryLayer({ data, onSelect }: { data: FeatureCollection<Poin
       id: "registry-dots",
       type: "circle",
       source: "registry",
-      minzoom: 9,
+      minzoom: 8,
       paint: {
         "circle-color": STATUS_HEX[theme].registered,
         "circle-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.22, 12, 0.45, 15, 0.85],
