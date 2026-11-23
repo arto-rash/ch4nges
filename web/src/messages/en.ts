@@ -105,6 +105,7 @@ const en = {
     failed: "Could not sign in. Is the API running?",
   },
   explore: {
+    world: "World",
     title: "Explore",
     layers: "Layers",
     filters: "Filters",

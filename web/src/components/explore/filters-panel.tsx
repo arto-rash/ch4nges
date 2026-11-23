@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { num } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { Region, Sheet, WellStatus } from "@/lib/types";
-import { useExplore } from "./store";
+import { WORLD, useExplore } from "./store";
 import type { WellProps } from "./use-wells";
 
 const LIST: WellStatus[] = ["candidate", "confirmed", "monitored", "plugged", "verified", "dismissed"];
@@ -84,7 +84,7 @@ export function FiltersPanel({
               label={t("explore.region")}
               value={st.region}
               onChange={onRegion}
-              options={regions.map((r) => ({ value: r.slug, label: r.name }))}
+              options={[{ value: WORLD, label: t("explore.world") }, ...regions.map((r) => ({ value: r.slug, label: r.name }))]}
               className="w-full"
             />
             {!loading && (counts?.features.length ?? 0) > 0 && region && regionCount === 0 && <p className="mt-2.5 text-[13px] text-dim">{t("explore.noWells")}</p>}
