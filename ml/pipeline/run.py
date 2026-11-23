@@ -71,6 +71,7 @@ def make_overlay(sheet: dict) -> dict:
     Image.fromarray(data.transpose(1, 2, 0)).save(OUT / "sheets" / f"{sheet['id']}.jpg", quality=86)
     return {
         "id": sheet["id"],
+        "region": sheet["region"],
         "name": sheet["name"],
         "year": sheet["year"],
         "scale": sheet["scale"],
@@ -260,10 +261,11 @@ def main() -> None:
     # Registry wells inside the sheets, slimmed for the app.
     slim = []
     for f, lon, lat in zip(registry, reg_lon, reg_lat):
-        if not any(sh["bbox"][0] < lon < sh["bbox"][2] and sh["bbox"][1] < lat < sh["bbox"][3] for sh in SHEETS):
+        home = next((sh for sh in SHEETS if sh["bbox"][0] < lon < sh["bbox"][2] and sh["bbox"][1] < lat < sh["bbox"][3]), None)
+        if home is None:
             continue
         p = f["properties"]
-        slim.append({"api": p.get("API"), "lon": round(float(lon), 6), "lat": round(float(lat), 6), "status": p.get("WellStatus"), "type": p.get("WellTypeLabel"), "operator": p.get("OperatorName"), "field": p.get("FieldName"), "lease": (p.get("LeaseName") or "").strip() or None, "well_number": str(p.get("WellNumber") or "").strip() or None})
+        slim.append({"api": p.get("API"), "region": home["region"], "lon": round(float(lon), 6), "lat": round(float(lat), 6), "status": p.get("WellStatus"), "type": p.get("WellTypeLabel"), "operator": p.get("OperatorName"), "field": p.get("FieldName"), "lease": (p.get("LeaseName") or "").strip() or None, "well_number": str(p.get("WellNumber") or "").strip() or None})
 
     (OUT / "sheets.json").write_text(json.dumps(sheets_meta, indent=1))
     (OUT / "detections.json").write_text(json.dumps(detections))

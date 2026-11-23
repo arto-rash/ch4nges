@@ -41,14 +41,26 @@ class ImportPipeline extends Command
         // Detections checked by eye and found not to be wells (lettering, building squares).
         $review = is_file("$dir/review.json") ? json_decode(file_get_contents("$dir/review.json"), true) : [];
 
-        $region = Region::where('slug', 'kern-county')->firstOrFail();
+        // Each sheet names its region (kern-county, los-angeles); the regions come from RegionSeeder.
+        $regionIds = Region::pluck('id', 'slug');
+        foreach (collect($sheets)->pluck('region')->filter()->unique() as $slug) {
+            if (! isset($regionIds[$slug])) {
+                $this->error("Unknown region $slug. Run: php artisan db:seed --class=RegionSeeder");
 
-        DB::transaction(function () use ($region, $sheets, $detections, $registry, $metrics, $risk, $review) {
-            Well::where('region_id', $region->id)->whereIn('origin', ['map', 'registry'])->where('is_demo', false)->delete();
+                return self::FAILURE;
+            }
+        }
+        $regionOf = fn (?string $slug) => $regionIds[$slug ?? 'kern-county'];
+        $touched = collect($sheets)->map(fn ($s) => $regionOf($s['region'] ?? null))->unique()->values();
+
+        DB::transaction(function () use ($regionOf, $touched, $sheets, $detections, $registry, $metrics, $risk, $review) {
+            Well::whereIn('region_id', $touched)->whereIn('origin', ['map', 'registry'])->where('is_demo', false)->delete();
             $sheetIds = [];
+            $sheetRegion = [];
             foreach ($sheets as $s) {
+                $sheetRegion[$s['id']] = $regionOf($s['region'] ?? null);
                 $sheetIds[$s['id']] = MapSheet::updateOrCreate(['slug' => $s['id']], [
-                    'region_id' => $region->id,
+                    'region_id' => $sheetRegion[$s['id']],
                     'name' => $s['name'],
                     'year' => $s['year'],
                     'scale' => $s['scale'],
@@ -80,7 +92,7 @@ class ImportPipeline extends Command
                 $rows[] = [
                     'code' => 'api-'.$r['api'],
                     'name' => self::registryName($r),
-                    'region_id' => $region->id,
+                    'region_id' => $regionOf($r['region'] ?? null),
                     'lat' => $r['lat'],
                     'lng' => $r['lon'],
                     'status' => 'registered',
@@ -123,7 +135,7 @@ class ImportPipeline extends Command
                 $rows[] = [
                     'code' => Str::slug($d['_field']).'-'.$n,
                     'name' => $d['_field'].' '.$n,
-                    'region_id' => $region->id,
+                    'region_id' => $sheetRegion[$d['sheet']],
                     'lat' => $d['lat'],
                     'lng' => $d['lon'],
                     'status' => isset($review[$d['id']]) ? 'dismissed' : 'candidate',
@@ -150,7 +162,7 @@ class ImportPipeline extends Command
             }
         });
 
-        $this->info(sprintf('Imported %d sheets, %d registry wells, %d candidates.', count($sheets), count($registry), Well::where('origin', 'map')->where('region_id', $region->id)->count()));
+        $this->info(sprintf('Imported %d sheets, %d registry wells, %d candidates.', count($sheets), count($registry), Well::where('origin', 'map')->where('status', 'candidate')->count()));
 
         return self::SUCCESS;
     }

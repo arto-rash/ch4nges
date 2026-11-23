@@ -7,7 +7,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BaseMap } from "@/components/map/base-map";
 import { SatelliteLayer } from "@/components/map/imagery";
 import { SheetOverlay } from "@/components/map/sheet-overlay";
-import { RegistryLayer, WellsLayer, useFiltered, type Hover } from "@/components/map/wells-layer";
+import { WellsLayer, useFiltered, type Hover } from "@/components/map/wells-layer";
+import { InfraLayers, type InfraPick } from "@/components/map/world-infra";
+import { WorldWellsLayer, type WorldWell } from "@/components/map/world-wells";
 import { api } from "@/lib/api";
 import type { Region, Sheet } from "@/lib/types";
 import { FiltersPanel } from "./filters-panel";
@@ -15,7 +17,8 @@ import { HoverCard } from "./hover-card";
 import { useExplore } from "./store";
 
 const WORLD_VIEW = { center: [15, 28] as [number, number], zoom: 1.5 };
-import { usePipelineWells, useRegistryWells } from "./use-wells";
+import { usePipelineWells } from "./use-wells";
+import { InfraCard, WorldCard } from "./world-card";
 import { WellDrawer } from "./well-drawer";
 
 export function Explore() {
@@ -30,8 +33,16 @@ export function Explore() {
   const regions = useQuery({ queryKey: ["regions"], queryFn: () => api<{ data: Region[] }>("regions").then((r) => r.data) });
   const sheets = useQuery({ queryKey: ["sheets"], queryFn: () => api<{ data: Sheet[] }>("sheets").then((r) => r.data) });
   const pipeline = usePipelineWells();
-  const [view, setView] = useState<{ bbox: [number, number, number, number]; zoom: number } | null>(null);
-  const registry = useRegistryWells(st.registry, view);
+  const [world, setWorld] = useState<WorldWell | null>(null);
+  const [infra, setInfra] = useState<InfraPick | null>(null);
+  const pickWorld = useCallback((w: WorldWell | null) => {
+    setInfra(null);
+    setWorld(w);
+  }, []);
+  const pickInfra = useCallback((p: InfraPick | null) => {
+    setWorld(null);
+    setInfra(p);
+  }, []);
   const filtered = useFiltered(pipeline.data, st.statuses, st.minRisk);
 
   const region = regions.data?.find((r) => r.slug === st.region);
@@ -66,7 +77,6 @@ export function Explore() {
     const map = mapRef.current;
     if (!map) return;
     const b = map.getBounds();
-    setView({ bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom: map.getZoom() });
     if (!filtered) return;
     setInView(filtered.features.filter((f) => b.contains(f.geometry.coordinates as [number, number])).length);
   }, [filtered]);
@@ -96,8 +106,9 @@ export function Explore() {
       >
         {st.basemap === "satellite" && <SatelliteLayer />}
         <WellsLayer data={filtered} selected={st.selected} onSelect={select} onHover={setHover} />
-        {st.registry && <RegistryLayer data={registry.data} onSelect={select} />}
-        {st.overlay && sheets.data?.map((s) => <SheetOverlay key={s.slug} sheet={s} opacity={st.opacity} before="registry-dots" />)}
+        {st.registry && <WorldWellsLayer statuses={st.world} onPick={pickWorld} />}
+        <InfraLayers fields={st.fields} flares={st.flares} onPick={pickInfra} />
+        {st.overlay && sheets.data?.map((s) => <SheetOverlay key={s.slug} sheet={s} opacity={st.opacity} before="world-wells" />)}
       </BaseMap>
 
       <FiltersPanel
@@ -114,6 +125,8 @@ export function Explore() {
       />
 
       {hover && !st.selected && <HoverCard hover={hover} />}
+      {world && !st.selected && <WorldCard well={world} onClose={() => setWorld(null)} />}
+      {infra && !st.selected && <InfraCard pick={infra} onClose={() => setInfra(null)} />}
       {st.selected && <WellDrawer code={st.selected} onClose={() => st.set({ selected: null })} map={mapRef.current} />}
     </div>
   );

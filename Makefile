@@ -14,6 +14,13 @@ setup:
 pipeline:
 	cd ml && .venv/bin/python -m pipeline.fetch && .venv/bin/python -m pipeline.run && .venv/bin/python -m pipeline.evaluate && .venv/bin/python -m pipeline.risk
 
+# Worldwide registered wells (OGIM) as PMTiles; needs ml/data/ogim/OGIM_v3.0.gpkg and tippecanoe.
+world-tiles:
+	mkdir -p ml/out/tiles web/public/tiles
+	cd ml && .venv/bin/python -m pipeline.world_wells data/ogim/OGIM_v3.0.gpkg out/tiles | tippecanoe -o out/tiles/wells.pmtiles -l wells -Z1 -z13 -B 13 --drop-densest-as-needed --extend-zooms-if-still-dropping --maximum-tile-bytes=600000 -r1 --force -q
+	cd ml && .venv/bin/python -m pipeline.world_infra data/ogim/OGIM_v3.0.gpkg out/tiles | tippecanoe -o out/tiles/infra.pmtiles -Z1 -z11 --drop-densest-as-needed --coalesce-densest-as-needed --extend-zooms-if-still-dropping --maximum-tile-bytes=500000 --simplification=4 --force -q
+	cp ml/out/tiles/*.pmtiles ml/out/tiles/*-stats.json web/public/tiles/
+
 api:
 	cd ml && .venv/bin/python -m sim.sentinel seed
 	cd api && php artisan migrate:fresh --seed && PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8042

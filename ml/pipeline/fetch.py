@@ -27,38 +27,36 @@ def fetch_sheets() -> None:
 
 
 def fetch_registry() -> None:
-    """Page through the CalGEM ArcGIS layer for the union of the sheet extents."""
-    min_x = min(s["bbox"][0] for s in SHEETS)
-    min_y = min(s["bbox"][1] for s in SHEETS)
-    max_x = max(s["bbox"][2] for s in SHEETS)
-    max_y = max(s["bbox"][3] for s in SHEETS)
-    features: list[dict] = []
-    offset = 0
-    page = 2000
-    while True:
-        params = {
-            "where": "1=1",
-            "geometry": f"{min_x},{min_y},{max_x},{max_y}",
-            "geometryType": "esriGeometryEnvelope",
-            "inSR": "4326",
-            "spatialRel": "esriSpatialRelIntersects",
-            "outFields": "API,WellStatus,WellTypeLabel,OperatorName,FieldName,SpudDate,LeaseName,WellNumber",
-            "returnGeometry": "true",
-            "outSR": "4326",
-            "resultOffset": offset,
-            "resultRecordCount": page,
-            "orderByFields": "OBJECTID",
-            "f": "geojson",
-        }
-        response = requests.get(REGISTRY_URL, params=params, timeout=120)
-        response.raise_for_status()
-        batch = response.json().get("features", [])
-        features.extend(batch)
-        print(f"registry: {len(features)} wells")
-        if len(batch) < page:
-            break
-        offset += page
-    REGISTRY_FILE.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    """Page through the CalGEM ArcGIS layer sheet by sheet (the regions are far apart)."""
+    by_api: dict[str, dict] = {}
+    for sheet in SHEETS:
+        min_x, min_y, max_x, max_y = sheet["bbox"]
+        offset, page = 0, 2000
+        while True:
+            params = {
+                "where": "1=1",
+                "geometry": f"{min_x - 0.005},{min_y - 0.005},{max_x + 0.005},{max_y + 0.005}",
+                "geometryType": "esriGeometryEnvelope",
+                "inSR": "4326",
+                "spatialRel": "esriSpatialRelIntersects",
+                "outFields": "API,WellStatus,WellTypeLabel,OperatorName,FieldName,SpudDate,LeaseName,WellNumber",
+                "returnGeometry": "true",
+                "outSR": "4326",
+                "resultOffset": offset,
+                "resultRecordCount": page,
+                "orderByFields": "OBJECTID",
+                "f": "geojson",
+            }
+            response = requests.get(REGISTRY_URL, params=params, timeout=120)
+            response.raise_for_status()
+            batch = response.json().get("features", [])
+            for f in batch:
+                by_api[str(f["properties"].get("API"))] = f
+            if len(batch) < page:
+                break
+            offset += page
+        print(f"registry: {sheet['id']}, {len(by_api)} wells so far")
+    REGISTRY_FILE.write_text(json.dumps({"type": "FeatureCollection", "features": list(by_api.values())}))
 
 
 if __name__ == "__main__":

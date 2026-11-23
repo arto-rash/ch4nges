@@ -54,33 +54,34 @@ def fetch_osm(points: list[tuple[float, float]]) -> dict:
     """Buildings within 600 m and water within 1 km of each candidate, a few candidates per query.
 
     Whole-sheet queries time out over Bakersfield; small radius queries do not.
-    Water ways come back as their centre plus geometry for distance."""
-    if CACHE.exists():
-        return json.loads(CACHE.read_text())
-    # Resume from the last saved batch: the public servers fail often.
-    partial = CACHE.with_suffix(".partial.json")
-    state = json.loads(partial.read_text()) if partial.exists() else {"done": 0, "elements": []}
-    elements: list[dict] = state["elements"]
+    Water ways come back as their centre plus geometry for distance. The cache
+    remembers which points were asked, so new sheets only query their own candidates."""
+    key = lambda lon, lat: f"{lon:.4f},{lat:.4f}"  # noqa: E731
+    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {"elements": []}
+    if "points" not in cache:
+        # older cache: it covered the Kern County candidates only
+        cache["points"] = [key(lon, lat) for lon, lat in points if -119.8 < lon < -118.8 and 34.9 < lat < 35.7] if cache["elements"] else []
+    done = set(cache["points"])
+    elements: list[dict] = cache["elements"]
     seen: set[tuple[str, int]] = {(e["type"], e["id"]) for e in elements}
+    todo = [(lon, lat) for lon, lat in points if key(lon, lat) not in done]
     batch = 25
-    for i in range(state["done"], len(points), batch):
-        chunk = points[i : i + batch]
+    for i in range(0, len(todo), batch):
+        chunk = todo[i : i + batch]
         b = "".join(f'way["building"](around:600,{lat},{lon});node["building"](around:600,{lat},{lon});' for lon, lat in chunk)
         w = "".join(
             f'way["waterway"~"river|canal|stream|ditch|drain"](around:1000,{lat},{lon});way["natural"="water"](around:1000,{lat},{lon});'
             for lon, lat in chunk
         )
         for el in _query(b) + _query_geom(w):
-            key = (el["type"], el["id"])
-            if key not in seen:
-                seen.add(key)
+            k = (el["type"], el["id"])
+            if k not in seen:
+                seen.add(k)
                 elements.append(el)
-        partial.write_text(json.dumps({"done": i + batch, "elements": elements}))
-        print(f"osm: {min(i + batch, len(points))}/{len(points)} candidates, {len(elements)} features", flush=True)
-    data = {"elements": elements}
-    CACHE.write_text(json.dumps(data))
-    partial.unlink(missing_ok=True)
-    return data
+        done.update(key(lon, lat) for lon, lat in chunk)
+        CACHE.write_text(json.dumps({"points": sorted(done), "elements": elements}))
+        print(f"osm: {min(i + batch, len(todo))}/{len(todo)} new candidates, {len(elements)} features", flush=True)
+    return {"elements": elements}
 
 
 def _query_geom(clauses: str) -> list[dict]:

@@ -13,7 +13,7 @@ import { distance, leak, num } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { DeviceRow, WellDetail } from "@/lib/types";
 
-type Headline = { sheets: number; symbols: number; matched: number; registry_wells: number; candidates: number };
+type Headline = { sheets: number; symbols: number; matched: number; registry_wells: number; candidates: number; dismissed?: number; random_min?: number | null; random_max?: number | null };
 
 export function Home() {
   const headline = useQuery({ queryKey: ["headline"], queryFn: () => api<Headline>("headline") });
@@ -27,6 +27,7 @@ export function Home() {
       <Hero h={h} matchRate={matchRate} />
       <Record h={h} matchRate={matchRate} specimen={urgent.data?.[0]} />
       <MapStrip />
+      <WorldBand />
       <Urgent wells={urgent.data} total={h?.candidates} />
       <Sentinel devices={devices.data} />
       <Absheron />
@@ -117,12 +118,12 @@ function Spec({ value, label, lead }: { value: string; label: string; lead?: boo
 
 function Record({ h, matchRate, specimen }: { h?: Headline; matchRate: number | null; specimen?: WellDetail }) {
   const rows: [string, React.ReactNode, string?][] = [
-    [t("home.rowSheets"), `${h?.sheets ?? 8} ${t("home.usgsSheets")}`, "1950–1954"],
-    [t("home.rowFields"), "Kern River, Kern Front", "Midway-Sunset, Elk Hills"],
+    [t("home.rowSheets"), `${h?.sheets ?? 23} ${t("home.usgsSheets")}`, "1949–1954"],
+    [t("home.rowFields"), "Kern County, Los Angeles", "Kern River, Midway-Sunset, Long Beach, Wilmington"],
     [t("home.rowSymbols"), h ? num(h.symbols) : "–"],
     [t("home.rowMatch"), matchRate !== null ? `${matchRate}%` : "–"],
-    [t("home.rowRandom"), "8–21%"],
-    [t("home.rowReviewed"), "26", t("home.rowReviewedNote")],
+    [t("home.rowRandom"), h?.random_min != null && h?.random_max != null ? `${Math.round(h.random_min * 100)}–${Math.round(h.random_max * 100)}%` : "–"],
+    [t("home.rowReviewed"), h?.dismissed != null ? num(h.dismissed) : "–", t("home.rowReviewedNote")],
   ];
   return (
     <section data-theme="light" className="bg-[#e9ebea] py-[clamp(96px,11vw,152px)] text-[#111213]">
@@ -185,6 +186,56 @@ function MapStrip() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* ─────────────── The record that does exist: wells worldwide ─────────────── */
+
+type WorldStats = { total: number; orphan: number; countries: number; status: { abandoned: number; inactive: number } };
+type InfraStats = { fields: number; platforms: number; flares: number; azerbaijan: { fields?: number; platforms?: number } };
+
+function WorldBand() {
+  const wells = useQuery({ queryKey: ["world-stats"], queryFn: () => fetch("/tiles/wells-stats.json").then((r) => (r.ok ? (r.json() as Promise<WorldStats>) : null)), staleTime: Infinity });
+  const infra = useQuery({ queryKey: ["infra-stats"], queryFn: () => fetch("/tiles/infra-stats.json").then((r) => (r.ok ? (r.json() as Promise<InfraStats>) : null)), staleTime: Infinity });
+  const w = wells.data;
+  const f = infra.data;
+  if (!w) return null;
+  return (
+    <section className="bg-[#0e0f10] py-[clamp(96px,11vw,152px)] text-white">
+      <div className="wrap">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-5 lg:pr-10">
+            <div className="eyebrow !text-white/55">{t("home.worldKicker")}</div>
+            <h2 className="mt-6 font-display text-[clamp(32px,3.6vw,52px)]">{t("home.worldTitle")}</h2>
+            <p className="mt-5 max-w-[38ch] text-[15px] leading-relaxed text-white/60">{t("home.worldBody", { c: num(w.countries) })}</p>
+            <Link href="/map" className="mt-9 inline-flex items-center gap-3 border-b border-white/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-white/80 uppercase hover:border-white hover:text-white">
+              {t("home.openWorld")}
+              <ArrowRight className="size-4" strokeWidth={1.5} />
+            </Link>
+          </div>
+          <dl className="grid grid-cols-2 border-t border-white/80 lg:col-span-7">
+            <WorldCell value={num(w.total)} label={t("home.worldWells")} />
+            <WorldCell value={num(w.status.abandoned)} label={t("home.worldAbandoned")} accent right />
+            <WorldCell value={num(w.orphan)} label={t("home.worldOrphan")} />
+            <WorldCell value={f ? num(f.fields) : "–"} label={t("home.worldFields")} right />
+          </dl>
+        </div>
+        {f?.azerbaijan && (
+          <p className="mt-12 border-t border-white/10 pt-6 text-[14px] text-white/55">
+            {t("home.worldAzerbaijan", { f: num(f.azerbaijan.fields ?? 0), p: num(f.azerbaijan.platforms ?? 0) })}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function WorldCell({ value, label, accent, right }: { value: string; label: string; accent?: boolean; right?: boolean }) {
+  return (
+    <div className={cn("border-b border-white/15 py-7", right ? "border-l pl-6 lg:pl-8" : "pr-6")}>
+      <dd className={cn("numeral text-[clamp(40px,4.6vw,68px)]", accent && "text-[#e8a23a]")}>{value}</dd>
+      <dt className="mt-4 text-[10.5px] tracking-[0.2em] text-white/55 uppercase">{label}</dt>
+    </div>
   );
 }
 

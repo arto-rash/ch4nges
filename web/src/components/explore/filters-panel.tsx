@@ -5,13 +5,15 @@ import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Slider, Switch } from "@/components/ui/controls";
 import { Segmented } from "@/components/ui/segmented";
-import { StatusDot } from "@/components/ui/status";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/cn";
 import { num } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { Region, Sheet, WellStatus } from "@/lib/types";
 import { WORLD, useExplore } from "./store";
+import { useQuery } from "@tanstack/react-query";
+import { WORLD_HEX, WORLD_STATS, WORLD_STATUSES, type WorldStatus } from "@/components/map/world-wells";
+import { useTheme } from "@/lib/theme";
 import type { WellProps } from "./use-wells";
 
 const LIST: WellStatus[] = ["candidate", "confirmed", "monitored", "plugged", "verified", "dismissed"];
@@ -80,13 +82,23 @@ export function FiltersPanel({
       {open && (
         <div className="overflow-y-auto">
           <Section>
-            <Segmented
-              label={t("explore.region")}
-              value={st.region}
-              onChange={onRegion}
-              options={[{ value: WORLD, label: t("explore.world") }, ...regions.map((r) => ({ value: r.slug, label: r.name }))]}
-              className="w-full"
-            />
+            <div role="radiogroup" aria-label={t("explore.region")} className="grid grid-cols-2 gap-px border border-line bg-line">
+              {[{ value: WORLD, label: t("explore.world") }, ...regions.map((r) => ({ value: r.slug, label: r.name }))].map((o) => {
+                const on = st.region === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => onRegion(o.value)}
+                    className={cn("h-9 truncate px-2 text-[13px] transition-colors", on ? "bg-fill text-fill-text" : "bg-panel text-dim hover:text-text")}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
             {!loading && (counts?.features.length ?? 0) > 0 && region && regionCount === 0 && <p className="mt-2.5 text-[13px] text-dim">{t("explore.noWells")}</p>}
           </Section>
 
@@ -116,6 +128,9 @@ export function FiltersPanel({
               </div>
             )}
             <Row id="registry" label={t("explore.registryLayer")} checked={st.registry} onChange={(v) => st.set({ registry: v })} />
+            {st.registry && <WorldLegend />}
+            <Row id="fields" label={t("world.fieldsLayer")} checked={st.fields} onChange={(v) => st.set({ fields: v })} />
+            <Row id="flares" label={t("world.flaresLayer")} checked={st.flares} onChange={(v) => st.set({ flares: v })} />
           </Section>
 
           <Section>
@@ -142,10 +157,6 @@ export function FiltersPanel({
                   </li>
                 );
               })}
-              <li className="flex h-8 items-center gap-2.5 px-1.5 text-[14px] text-faint">
-                <StatusDot status="registered" className="mx-[3px]" />
-                <span className="flex-1">{t("status.registered")}</span>
-              </li>
             </ul>
           </Section>
 
@@ -159,6 +170,42 @@ export function FiltersPanel({
         </div>
       )}
     </section>
+  );
+}
+
+type WorldStats = { total: number; orphan: number; countries: number; status: Record<WorldStatus, number> };
+
+/** Registered wells worldwide by status, with totals from the tile build. */
+function WorldLegend() {
+  const st = useExplore();
+  const [theme] = useTheme();
+  const stats = useQuery({ queryKey: ["world-stats"], queryFn: () => fetch(WORLD_STATS).then((r) => (r.ok ? (r.json() as Promise<WorldStats>) : null)), staleTime: Infinity });
+  return (
+    <div className="mt-3">
+      {stats.data && <p className="mb-2 text-[12.5px] text-dim">{t("world.summary", { n: num(stats.data.total), c: num(stats.data.countries) })}</p>}
+      <ul className="-mx-1.5 flex flex-col">
+        {WORLD_STATUSES.map((s) => {
+          const on = st.world.includes(s);
+          return (
+            <li key={s}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => st.toggleWorld(s)}
+                className={cn("flex h-8 w-full items-center gap-2.5 px-1.5 text-[14px] transition-colors hover:bg-panel-hover", !on && "text-faint")}
+              >
+                <span className="grid size-4 place-items-center">
+                  <span className={cn("size-2.5 rounded-full", !on && "opacity-30")} style={{ background: WORLD_HEX[theme][s] }} />
+                </span>
+                <span className="flex-1 text-left">{t(`world.status.${s}`)}</span>
+                <span className="tnum text-[12px] text-faint">{stats.data ? num(stats.data.status[s] ?? 0) : ""}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

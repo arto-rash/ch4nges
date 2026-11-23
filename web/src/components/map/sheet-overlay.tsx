@@ -16,7 +16,7 @@ export function SheetOverlay({ sheet, opacity, before = "wells-cluster" }: { she
     if (!map) return;
     const [w, s, e, n] = sheet.bounds;
     map.addSource(id, { type: "image", url: sheet.image, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
-    const anchor = map.getLayer(before) ? before : map.getLayer("registry-dots") ? "registry-dots" : undefined;
+    const anchor = map.getLayer(before) ? before : map.getLayer("world-wells") ? "world-wells" : undefined;
     map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": opacity, "raster-fade-duration": 0, "raster-resampling": "linear" } }, anchor);
     return () => {
       try {

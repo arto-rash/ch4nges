@@ -16,6 +16,7 @@ class ImpactController extends Controller
     public function headline(): JsonResponse
     {
         $sheets = MapSheet::all();
+        $random = $sheets->map(fn (MapSheet $s) => $s->metrics['random_point_match_rate'] ?? null)->filter()->values();
 
         return response()->json([
             'sheets' => $sheets->count(),
@@ -23,6 +24,10 @@ class ImpactController extends Controller
             'matched' => $sheets->sum(fn (MapSheet $s) => $s->metrics['matched_to_registry'] ?? 0),
             'registry_wells' => Well::where('origin', 'registry')->count(),
             'candidates' => Well::where('origin', 'map')->where('is_demo', false)->where('status', 'candidate')->count(),
+            // detections a person checked and ruled out (lettering, building squares)
+            'dismissed' => Well::where('origin', 'map')->where('is_demo', false)->where('status', 'dismissed')->count(),
+            'random_min' => $random->min(),
+            'random_max' => $random->max(),
         ]);
     }
 

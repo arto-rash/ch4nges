@@ -25,6 +25,7 @@
     "maplibre-gl": "^5.24.0",
     "motion": "^14.6.0",
     "next": "16.4.6",
+    "pmtiles": "^4.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "sonner": "^2.0.8",
