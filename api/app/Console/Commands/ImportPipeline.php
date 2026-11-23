@@ -190,9 +190,18 @@ class ImportPipeline extends Command
     }
 
     /** CalGEM uses "Any Field" for wells outside a named field. */
+    /** CalGEM field names, readable: "Coyote, East" is East Coyote; "(ABD)" marks an abandoned field and is dropped. */
     private static function field(?string $name): ?string
     {
-        return $name && $name !== 'Any Field' ? $name : null;
+        if (! $name || $name === 'Any Field') {
+            return null;
+        }
+        $name = trim(preg_replace('/\s*\((ABD|abd)\)\s*/', ' ', $name));
+        if (preg_match('/^(.+),\s*(East|West|North|South|Northeast|Northwest|Southeast|Southwest)$/i', $name, $m)) {
+            $name = ucfirst(strtolower($m[2])).' '.$m[1];
+        }
+
+        return $name;
     }
 
     /** Without the risk file, rank by how sure the detector is and how far the nearest registry well is. */

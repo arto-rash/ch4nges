@@ -12,7 +12,7 @@ setup:
 
 # Download 9 USGS sheets + the CalGEM registry, detect symbols, score risk (about 25 min).
 pipeline:
-	cd ml && .venv/bin/python -m pipeline.fetch && .venv/bin/python -m pipeline.run && .venv/bin/python -m pipeline.evaluate && .venv/bin/python -m pipeline.risk
+	cd ml && .venv/bin/python -m pipeline.fetch && .venv/bin/python -m pipeline.run && .venv/bin/python -m pipeline.evaluate && .venv/bin/python -m pipeline.risk kern-county && .venv/bin/python -m pipeline.risk_overture los-angeles
 
 # Worldwide registered wells (OGIM) as PMTiles; needs ml/data/ogim/OGIM_v3.0.gpkg and tippecanoe.
 world-tiles:

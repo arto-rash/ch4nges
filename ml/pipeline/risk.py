@@ -142,11 +142,12 @@ def score(confidence: float, registry_m: float, building_m: float, water_m: floa
     return min(100, det + undoc + b + w), factors
 
 
-def main() -> None:
+def main(region: str | None = None) -> None:
     # Leads checked by eye and ruled out (review.json) need no risk score.
     review_file = OUT / "review.json"
     dismissed = set(json.loads(review_file.read_text())) if review_file.exists() else set()
-    dets = [d for d in json.loads((OUT / "detections.json").read_text()) if not d["matched"] and d["id"] not in dismissed]
+    sheets = {sh["id"] for sh in SHEETS if region is None or sh["region"] == region}
+    dets = [d for d in json.loads((OUT / "detections.json").read_text()) if not d["matched"] and d["id"] not in dismissed and d["sheet"] in sheets]
     bbox = (
         min(s["bbox"][0] for s in SHEETS) - 0.01,
         min(s["bbox"][1] for s in SHEETS) - 0.01,
@@ -185,4 +186,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(sys.argv[1] if len(sys.argv) > 1 else None)
