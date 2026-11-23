@@ -263,7 +263,7 @@ def main() -> None:
         if not any(sh["bbox"][0] < lon < sh["bbox"][2] and sh["bbox"][1] < lat < sh["bbox"][3] for sh in SHEETS):
             continue
         p = f["properties"]
-        slim.append({"api": p.get("API"), "lon": round(float(lon), 6), "lat": round(float(lat), 6), "status": p.get("WellStatus"), "type": p.get("WellTypeLabel"), "operator": p.get("OperatorName"), "field": p.get("FieldName")})
+        slim.append({"api": p.get("API"), "lon": round(float(lon), 6), "lat": round(float(lat), 6), "status": p.get("WellStatus"), "type": p.get("WellTypeLabel"), "operator": p.get("OperatorName"), "field": p.get("FieldName"), "lease": (p.get("LeaseName") or "").strip() or None, "well_number": str(p.get("WellNumber") or "").strip() or None})
 
     (OUT / "sheets.json").write_text(json.dumps(sheets_meta, indent=1))
     (OUT / "detections.json").write_text(json.dumps(detections))

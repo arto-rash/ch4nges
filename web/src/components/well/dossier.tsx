@@ -40,7 +40,7 @@ export function Dossier() {
 
       <header className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="tnum font-display text-[40px] sm:text-[48px]">{w.code}</h1>
+          <h1 className="font-display text-[40px] sm:text-[48px]">{w.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-dim">
             <StatusBadge status={w.status} />
             <span>{[w.region?.name, w.field].filter(Boolean).join(" · ")}</span>
@@ -168,7 +168,7 @@ function SentinelPanel({ serial, battery, lastSeen }: { serial: string; battery:
         title={
           <span className="flex items-center gap-2">
             <Radio className="size-4 text-monitored" aria-hidden />
-            {t("well.sentinel")} <span className="tnum font-mono text-[12px] font-normal text-dim">{serial}</span>
+            {t("well.sentinel")}
           </span>
         }
         aside={<Link href={`/monitoring?device=${serial}`} className="text-[13px] text-dim hover:text-text">{t("common.open")}</Link>}

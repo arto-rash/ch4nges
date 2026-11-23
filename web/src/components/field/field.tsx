@@ -68,7 +68,7 @@ export function FieldApp() {
                 >
                   <StatusDot status={w.status} className="size-2.5" />
                   <span className="min-w-0 flex-1">
-                    <span className="tnum block font-mono text-[14px] font-medium">{w.code}</span>
+                    <span className="block text-[15px] font-semibold">{w.name}</span>
                     <span className="block truncate text-[13px] text-dim">{w.field ?? t(`origin.${w.origin}`)}</span>
                   </span>
                   <span className="text-right">
@@ -159,7 +159,7 @@ function VisitForm({ code, pos, onPos, onBack }: { code: string; pos: Pos | null
       <div className="flex items-center justify-between gap-3">
         <div>
           <button type="button" onClick={onBack} className="text-[14px] text-dim hover:text-text lg:hidden">← {t("field.worklist")}</button>
-          <h2 className="tnum font-display text-[32px]">{code}</h2>
+          <h2 className="font-display text-[32px]">{well.data?.name ?? " "}</h2>
           <div className="mt-1 flex items-center gap-2 text-[14px] text-dim">
             {well.data?.field}
           </div>

@@ -54,6 +54,7 @@ export interface Sheet {
 
 export interface WellSummary {
   code: string;
+  name: string;
   status: WellStatus;
   origin: Origin;
   lat: number;
@@ -109,8 +110,9 @@ export interface Alert {
   threshold: number | null;
   triggered_at: string;
   acknowledged_at: string | null;
-  well: { code: string; status: WellStatus } | null;
+  well: { code: string; name: string; status: WellStatus } | null;
   device: string | null;
+  scenario: string | null;
   is_demo: boolean;
 }
 

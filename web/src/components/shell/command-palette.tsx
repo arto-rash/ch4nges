@@ -59,7 +59,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                   {wells.data.map((w) => (
                     <Item key={w.code} value={`well-${w.code}`} onSelect={() => go(`/wells/${w.code}`)}>
                       <StatusDot status={w.status} />
-                      <span className="tnum font-mono text-[12.5px]">{w.code}</span>
+                      <span className="font-medium">{w.name}</span>
                       <span className="truncate text-dim">{[w.field, w.operator].filter(Boolean).join(" · ")}</span>
                       <span className="ml-auto text-[12px] text-faint">{t(`status.${w.status}`)}</span>
                     </Item>

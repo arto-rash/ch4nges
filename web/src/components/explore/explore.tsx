@@ -28,7 +28,8 @@ export function Explore() {
   const regions = useQuery({ queryKey: ["regions"], queryFn: () => api<{ data: Region[] }>("regions").then((r) => r.data) });
   const sheets = useQuery({ queryKey: ["sheets"], queryFn: () => api<{ data: Sheet[] }>("sheets").then((r) => r.data) });
   const pipeline = usePipelineWells();
-  const registry = useRegistryWells(st.registry);
+  const [view, setView] = useState<{ bbox: [number, number, number, number]; zoom: number } | null>(null);
+  const registry = useRegistryWells(st.registry, view);
   const filtered = useFiltered(pipeline.data, st.statuses, st.minRisk);
 
   const region = regions.data?.find((r) => r.slug === st.region);
@@ -55,8 +56,10 @@ export function Explore() {
 
   const countInView = useCallback(() => {
     const map = mapRef.current;
-    if (!map || !filtered) return;
+    if (!map) return;
     const b = map.getBounds();
+    setView({ bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom: map.getZoom() });
+    if (!filtered) return;
     setInView(filtered.features.filter((f) => b.contains(f.geometry.coordinates as [number, number])).length);
   }, [filtered]);
 

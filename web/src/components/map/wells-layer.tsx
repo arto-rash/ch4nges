@@ -18,6 +18,7 @@ const statusColor = (theme: "dark" | "light"): ExpressionSpecification => [
 
 export interface Hover {
   code: string;
+  name: string;
   status: WellStatus;
   risk: number | null;
   demo: boolean;
@@ -103,7 +104,7 @@ export function WellsLayer({
       const f = e.features?.[0];
       if (!f || f.properties.point_count) return onHover(null);
       const p = map.project((f.geometry as Point).coordinates as [number, number]);
-      onHover({ code: f.properties.code, status: f.properties.status, risk: f.properties.risk === "null" ? null : Number(f.properties.risk ?? NaN) || null, demo: f.properties.demo === true || f.properties.demo === "true", x: p.x, y: p.y });
+      onHover({ code: f.properties.code, name: f.properties.name, status: f.properties.status, risk: f.properties.risk === "null" ? null : Number(f.properties.risk ?? NaN) || null, demo: f.properties.demo === true || f.properties.demo === "true", x: p.x, y: p.y });
     };
     const leave = () => {
       map.getCanvas().style.cursor = "";
@@ -147,10 +148,10 @@ export function RegistryLayer({ data, onSelect }: { data: FeatureCollection<Poin
       id: "registry-dots",
       type: "circle",
       source: "registry",
-      minzoom: 8,
+      minzoom: 11,
       paint: {
         "circle-color": STATUS_HEX[theme].registered,
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.22, 12, 0.45, 15, 0.85],
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0.4, 15, 0.85],
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 0.7, 12, 1.4, 14, 2.6, 17, 4.5],
         "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13, 0, 16, 1],
         "circle-stroke-color": INK[theme].bg,

@@ -40,7 +40,7 @@ export function WellDrawer({ code, onClose, map }: { code: string; onClose: () =
     >
       <header className="flex items-start justify-between gap-3 px-4 pt-4">
         <div className="min-w-0">
-          <h2 className="tnum font-display text-[24px]">{code}</h2>
+          <h2 className="font-display text-[24px]">{w?.name ?? " "}</h2>
           {w && (
             <div className="mt-1.5 flex items-center gap-2 text-[13px] text-dim">
               <StatusBadge status={w.status} className="text-[13px] text-text" />

@@ -16,6 +16,7 @@ class Present
     {
         return [
             'code' => $w->code,
+            'name' => $w->name,
             'status' => $w->status,
             'origin' => $w->origin,
             'lat' => $w->lat,
@@ -46,6 +47,7 @@ class Present
             'nearest_water_m' => $w->nearest_water_m,
             'screening' => $w->screening,
             'latest_leak_gph' => $w->latest_leak_gph,
+            'review_note' => $w->review_note,
             'next_statuses' => Well::TRANSITIONS[$w->status] ?? [],
             'visits' => $w->relationLoaded('visits') ? $w->visits->map(fn (FieldVisit $v) => self::visit($v)) : [],
             'device' => $w->relationLoaded('device') && $w->device ? self::device($w->device) : null,
@@ -122,8 +124,9 @@ class Present
             'threshold' => $a->threshold,
             'triggered_at' => $a->triggered_at?->toIso8601String(),
             'acknowledged_at' => $a->acknowledged_at?->toIso8601String(),
-            'well' => $a->relationLoaded('well') && $a->well ? ['code' => $a->well->code, 'status' => $a->well->status] : null,
+            'well' => $a->relationLoaded('well') && $a->well ? ['code' => $a->well->code, 'name' => $a->well->name, 'status' => $a->well->status] : null,
             'device' => $a->relationLoaded('device') && $a->device ? $a->device->serial : null,
+            'scenario' => $a->relationLoaded('device') && $a->device ? $a->device->scenario : null,
             'is_demo' => $a->is_demo,
         ];
     }

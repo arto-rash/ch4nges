@@ -9,6 +9,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Load the map pipeline's results (ml/out) into the database:
@@ -22,6 +23,8 @@ class ImportPipeline extends Command
 {
     public function handle(): int
     {
+        // The registry file holds every well across the sheets (about 87,000 rows).
+        ini_set('memory_limit', '1024M');
         $dir = rtrim($this->argument('path') ?: config('ch4nges.pipeline_out'), '/');
         foreach (['sheets.json', 'detections.json', 'registry.json', 'metrics.json'] as $file) {
             if (! is_file("$dir/$file")) {
@@ -35,10 +38,12 @@ class ImportPipeline extends Command
         $registry = json_decode(file_get_contents("$dir/registry.json"), true);
         $metrics = collect(json_decode(file_get_contents("$dir/metrics.json"), true)['sheets'] ?? [])->keyBy('sheet');
         $risk = is_file("$dir/risk.json") ? json_decode(file_get_contents("$dir/risk.json"), true) : [];
+        // Detections checked by eye and found not to be wells (lettering, building squares).
+        $review = is_file("$dir/review.json") ? json_decode(file_get_contents("$dir/review.json"), true) : [];
 
         $region = Region::where('slug', 'kern-county')->firstOrFail();
 
-        DB::transaction(function () use ($region, $sheets, $detections, $registry, $metrics, $risk) {
+        DB::transaction(function () use ($region, $sheets, $detections, $registry, $metrics, $risk, $review) {
             Well::where('region_id', $region->id)->whereIn('origin', ['map', 'registry'])->where('is_demo', false)->delete();
             $sheetIds = [];
             foreach ($sheets as $s) {
@@ -73,7 +78,8 @@ class ImportPipeline extends Command
             foreach ($registry as $r) {
                 $d = $byApi[$r['api']] ?? null;
                 $rows[] = [
-                    'code' => 'API-'.$r['api'],
+                    'code' => 'api-'.$r['api'],
+                    'name' => self::registryName($r),
                     'region_id' => $region->id,
                     'lat' => $r['lat'],
                     'lng' => $r['lon'],
@@ -98,29 +104,40 @@ class ImportPipeline extends Command
                 Well::insert($chunk);
             }
 
+            // Candidates are named like wells in the field: oil field, then a number
+            // ranked by risk (Fruitvale 1 is the field's most urgent candidate).
             $rows = [];
-            $n = 0;
+            $sheetNames = collect($sheets)->pluck('name', 'id');
             $unmatched = array_values(array_filter($detections, fn ($d) => ! $d['matched']));
-            usort($unmatched, fn ($a, $b) => $b['confidence'] <=> $a['confidence']);
+            foreach ($unmatched as &$d) {
+                $d['_risk'] = $risk[$d['id']]['score'] ?? self::fallbackRisk($d);
+                $d['_field'] = self::field($d['nearest_registry']['field'] ?? null) ?? $sheetNames[$d['sheet']];
+            }
+            unset($d);
+            // Reviewed false detections stay on record as dismissed, after the real candidates in numbering.
+            usort($unmatched, fn ($a, $b) => [isset($review[$a['id']]), $a['_field'], -$a['_risk']] <=> [isset($review[$b['id']]), $b['_field'], -$b['_risk']]);
+            $perField = [];
             foreach ($unmatched as $d) {
-                $n++;
+                $n = $perField[$d['_field']] = ($perField[$d['_field']] ?? 0) + 1;
                 $factors = $risk[$d['id']] ?? null;
                 $rows[] = [
-                    'code' => sprintf('KC-%05d', $n),
+                    'code' => Str::slug($d['_field']).'-'.$n,
+                    'name' => $d['_field'].' '.$n,
                     'region_id' => $region->id,
                     'lat' => $d['lat'],
                     'lng' => $d['lon'],
-                    'status' => 'candidate',
+                    'status' => isset($review[$d['id']]) ? 'dismissed' : 'candidate',
+                    'review_note' => $review[$d['id']]['reason'] ?? null,
                     'origin' => 'map',
                     'operator' => null,
-                    'field_name' => self::field($d['nearest_registry']['field'] ?? null),
+                    'field_name' => $d['_field'],
                     'map_sheet_id' => $sheetIds[$d['sheet']],
                     'map_row' => $d['row'],
                     'map_col' => $d['col'],
                     'detection_confidence' => $d['confidence'],
                     'on_historical_map' => true,
                     'nearest_registry_m' => $d['nearest_registry']['distance_m'] ?? null,
-                    'risk_score' => $factors['score'] ?? self::fallbackRisk($d),
+                    'risk_score' => $d['_risk'],
                     'risk_factors' => json_encode($factors['factors'] ?? null),
                     'nearest_building_m' => $factors['building_m'] ?? null,
                     'nearest_water_m' => $factors['water_m'] ?? null,
@@ -136,6 +153,28 @@ class ImportPipeline extends Command
         $this->info(sprintf('Imported %d sheets, %d registry wells, %d candidates.', count($sheets), count($registry), Well::where('origin', 'map')->where('region_id', $region->id)->count()));
 
         return self::SUCCESS;
+    }
+
+    /** "Kern River Fee 12": lease and well number as the registry names it, else the API number. */
+    private static function registryName(array $r): string
+    {
+        $lease = trim((string) ($r['lease'] ?? ''));
+        $num = trim((string) ($r['well_number'] ?? ''));
+        if ($lease === '' || strcasecmp($lease, 'unspecified') === 0) {
+            return $num !== '' ? 'Well '.$num : 'API '.$r['api'];
+        }
+
+        // Registry leases are in capitals: keep short abbreviations (USL, NW, KCL), title-case the rest.
+        $words = array_map(function (string $w): string {
+            if (strlen($w) <= 3 && ctype_alpha($w) && ! in_array(strtolower($w), ['new', 'old', 'the', 'and', 'of', 'oil', 'gas', 'fee', 'red', 'big', 'bay', 'way'], true)) {
+                return strtoupper($w);
+            }
+            $w = implode('-', array_map(fn ($p) => ucfirst(strtolower($p)), explode('-', $w)));
+
+            return preg_replace_callback('/^Mc([a-z])/', fn ($m) => 'Mc'.strtoupper($m[1]), $w);
+        }, preg_split('/\s+/', $lease));
+
+        return implode(' ', $words).($num !== '' ? ' '.$num : '');
     }
 
     /** CalGEM uses "Any Field" for wells outside a named field. */

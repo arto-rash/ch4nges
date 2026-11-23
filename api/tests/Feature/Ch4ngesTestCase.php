@@ -35,7 +35,7 @@ abstract class Ch4ngesTestCase extends TestCase
         static $n = 0;
         $n++;
 
-        return Well::create($attrs + ['code' => sprintf('T-%04d', $n), 'region_id' => $this->region->id, 'lat' => 0.5, 'lng' => 0.5, 'status' => 'candidate', 'origin' => 'map']);
+        return Well::create($attrs + ['code' => sprintf('t-%04d', $n), 'name' => "Test $n", 'region_id' => $this->region->id, 'lat' => 0.5, 'lng' => 0.5, 'status' => 'candidate', 'origin' => 'map']);
     }
 
     protected function device(Well $well, string $token = 'secret'): Device

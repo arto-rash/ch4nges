@@ -47,10 +47,10 @@ class ImpactController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['well_code', 'latitude', 'longitude', 'region', 'status', 'origin', 'registry_api', 'registry_status', 'operator', 'field', 'on_historical_map', 'detection_confidence', 'risk_score', 'screening', 'latest_leak_g_per_h', 'demo_data']);
+            fputcsv($out, ['well_code', 'well_name', 'latitude', 'longitude', 'region', 'status', 'origin', 'registry_api', 'registry_status', 'operator', 'field', 'on_historical_map', 'detection_confidence', 'risk_score', 'screening', 'latest_leak_g_per_h', 'demo_data']);
             $query->with('region')->orderBy('id')->chunk(1000, function ($wells) use ($out) {
                 foreach ($wells as $w) {
-                    fputcsv($out, [$w->code, $w->lat, $w->lng, $w->region?->name, $w->status, $w->origin, $w->registry_api, $w->registry_status, $w->operator, $w->field_name, $w->on_historical_map ? 'yes' : 'no', $w->detection_confidence, $w->risk_score, $w->screening, $w->latest_leak_gph, $w->is_demo ? 'yes' : 'no']);
+                    fputcsv($out, [$w->code, $w->name, $w->lat, $w->lng, $w->region?->name, $w->status, $w->origin, $w->registry_api, $w->registry_status, $w->operator, $w->field_name, $w->on_historical_map ? 'yes' : 'no', $w->detection_confidence, $w->risk_score, $w->screening, $w->latest_leak_gph, $w->is_demo ? 'yes' : 'no']);
                 }
             });
             fclose($out);
@@ -63,7 +63,7 @@ class ImpactController extends Controller
         $features = $this->exportQuery($request)->with('region')->orderBy('id')->get()->map(fn (Well $w) => [
             'type' => 'Feature',
             'geometry' => ['type' => 'Point', 'coordinates' => [$w->lng, $w->lat]],
-            'properties' => ['code' => $w->code, 'region' => $w->region?->name, 'status' => $w->status, 'origin' => $w->origin, 'registry_api' => $w->registry_api, 'risk_score' => $w->risk_score, 'screening' => $w->screening, 'latest_leak_gph' => $w->latest_leak_gph, 'demo_data' => $w->is_demo],
+            'properties' => ['code' => $w->code, 'name' => $w->name, 'region' => $w->region?->name, 'status' => $w->status, 'origin' => $w->origin, 'registry_api' => $w->registry_api, 'risk_score' => $w->risk_score, 'screening' => $w->screening, 'latest_leak_gph' => $w->latest_leak_gph, 'demo_data' => $w->is_demo],
         ]);
 
         return response()->json(['type' => 'FeatureCollection', 'features' => $features], 200, ['Content-Disposition' => 'attachment; filename="ch4nges-inventory.geojson"']);

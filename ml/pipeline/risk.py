@@ -19,6 +19,7 @@ Output: out/risk.json, keyed by detection id
 from __future__ import annotations
 
 import json
+import time
 
 import numpy as np
 import requests
@@ -31,23 +32,70 @@ OVERPASS = "https://overpass-api.de/api/interpreter"
 CACHE = DATA / "osm.json"
 
 
-def fetch_osm(bbox: tuple[float, float, float, float]) -> dict:
+ENDPOINTS = [OVERPASS, "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+
+
+def _query(clauses: str) -> list[dict]:
+    query = f"[out:json][timeout:120];({clauses});out center qt;"
+    last: Exception | None = None
+    for attempt in range(8):
+        url = ENDPOINTS[attempt % len(ENDPOINTS)]
+        try:
+            r = requests.post(url, data={"data": query}, timeout=180, headers={"User-Agent": "ch4nges-prototype/0.1"})
+            r.raise_for_status()
+            return r.json()["elements"]
+        except Exception as exc:  # busy public servers answer 429/502/504; wait and try the next one
+            last = exc
+            time.sleep(8 * (attempt + 1))
+    raise RuntimeError(f"Overpass failed: {last}")
+
+
+def fetch_osm(points: list[tuple[float, float]]) -> dict:
+    """Buildings within 600 m and water within 1 km of each candidate, a few candidates per query.
+
+    Whole-sheet queries time out over Bakersfield; small radius queries do not.
+    Water ways come back as their centre plus geometry for distance."""
     if CACHE.exists():
         return json.loads(CACHE.read_text())
-    west, south, east, north = bbox
-    box = f"{south},{west},{north},{east}"
-    query = f"""
-    [out:json][timeout:180];
-    (way["building"]({box}); node["building"]({box}););
-    out center qt;
-    (way["waterway"~"river|canal|stream|ditch|drain"]({box}); way["natural"="water"]({box}); way["water"]({box}););
-    out geom qt;
-    """
-    response = requests.post(OVERPASS, data={"data": query}, timeout=240, headers={"User-Agent": "ch4nges-prototype/0.1"})
-    response.raise_for_status()
-    data = response.json()
+    # Resume from the last saved batch: the public servers fail often.
+    partial = CACHE.with_suffix(".partial.json")
+    state = json.loads(partial.read_text()) if partial.exists() else {"done": 0, "elements": []}
+    elements: list[dict] = state["elements"]
+    seen: set[tuple[str, int]] = {(e["type"], e["id"]) for e in elements}
+    batch = 25
+    for i in range(state["done"], len(points), batch):
+        chunk = points[i : i + batch]
+        b = "".join(f'way["building"](around:600,{lat},{lon});node["building"](around:600,{lat},{lon});' for lon, lat in chunk)
+        w = "".join(
+            f'way["waterway"~"river|canal|stream|ditch|drain"](around:1000,{lat},{lon});way["natural"="water"](around:1000,{lat},{lon});'
+            for lon, lat in chunk
+        )
+        for el in _query(b) + _query_geom(w):
+            key = (el["type"], el["id"])
+            if key not in seen:
+                seen.add(key)
+                elements.append(el)
+        partial.write_text(json.dumps({"done": i + batch, "elements": elements}))
+        print(f"osm: {min(i + batch, len(points))}/{len(points)} candidates, {len(elements)} features", flush=True)
+    data = {"elements": elements}
     CACHE.write_text(json.dumps(data))
+    partial.unlink(missing_ok=True)
     return data
+
+
+def _query_geom(clauses: str) -> list[dict]:
+    query = f"[out:json][timeout:120];({clauses});out geom qt;"
+    last: Exception | None = None
+    for attempt in range(8):
+        url = ENDPOINTS[attempt % len(ENDPOINTS)]
+        try:
+            r = requests.post(url, data={"data": query}, timeout=180, headers={"User-Agent": "ch4nges-prototype/0.1"})
+            r.raise_for_status()
+            return r.json()["elements"]
+        except Exception as exc:
+            last = exc
+            time.sleep(8 * (attempt + 1))
+    raise RuntimeError(f"Overpass failed: {last}")
 
 
 def densify(geometry: list[dict], step_m: float = 15.0) -> list[tuple[float, float]]:
@@ -87,7 +135,7 @@ def main() -> None:
         max(s["bbox"][2] for s in SHEETS) + 0.01,
         max(s["bbox"][3] for s in SHEETS) + 0.01,
     )
-    osm = fetch_osm(bbox)
+    osm = fetch_osm([(d["lon"], d["lat"]) for d in dets])
     buildings, water = [], []
     for el in osm["elements"]:
         tags = el.get("tags", {})

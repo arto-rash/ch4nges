@@ -29,7 +29,7 @@ class WellController extends Controller
             'min_risk' => ['nullable', 'integer', 'min:0', 'max:100'],
         ]);
 
-        $query = Well::query()->select(['code', 'lat', 'lng', 'status', 'origin', 'risk_score', 'on_historical_map', 'is_demo']);
+        $query = Well::query()->select(['code', 'name', 'lat', 'lng', 'status', 'origin', 'risk_score', 'on_historical_map', 'is_demo']);
         if (! empty($data['bbox'])) {
             [$w, $s, $e, $n] = array_map('floatval', explode(',', $data['bbox']) + [0, 0, 0, 0]);
             $query->whereBetween('lng', [$w, $e])->whereBetween('lat', [$s, $n]);
@@ -53,6 +53,7 @@ class WellController extends Controller
         $origins = ['map' => 0, 'registry' => 1, 'field' => 2];
         $rows = $query->toBase()->get()->map(fn ($w) => [
             $w->code,
+            $w->name,
             round((float) $w->lng, 6),
             round((float) $w->lat, 6),
             $statuses[$w->status],
@@ -63,7 +64,7 @@ class WellController extends Controller
         ]);
 
         return response()->json([
-            'fields' => ['code', 'lng', 'lat', 'status', 'origin', 'risk', 'on_map', 'demo'],
+            'fields' => ['code', 'name', 'lng', 'lat', 'status', 'origin', 'risk', 'on_map', 'demo'],
             'statuses' => Well::STATUSES,
             'origins' => array_keys($origins),
             'rows' => $rows,
@@ -77,7 +78,7 @@ class WellController extends Controller
             return response()->json(['data' => []]);
         }
         $wells = Well::query()
-            ->where(fn ($w) => $w->where('code', 'like', "%{$q}%")->orWhere('registry_api', 'like', "%{$q}%")->orWhere('operator', 'like', "%{$q}%")->orWhere('field_name', 'like', "%{$q}%"))
+            ->where(fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('code', 'like', "%{$q}%")->orWhere('registry_api', 'like', "%{$q}%")->orWhere('operator', 'like', "%{$q}%")->orWhere('field_name', 'like', "%{$q}%"))
             ->orderByRaw("case status when 'candidate' then 0 when 'confirmed' then 1 when 'monitored' then 2 else 3 end")
             ->limit(12)->get();
 

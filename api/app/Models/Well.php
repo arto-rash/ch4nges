@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
-    'code', 'region_id', 'lat', 'lng', 'status', 'origin', 'registry_api', 'registry_status', 'registry_type',
+    'code', 'name', 'region_id', 'lat', 'lng', 'status', 'origin', 'registry_api', 'registry_status', 'registry_type',
     'operator', 'field_name', 'map_sheet_id', 'map_row', 'map_col', 'detection_confidence', 'on_historical_map',
     'nearest_registry_m', 'risk_score', 'risk_factors', 'nearest_building_m', 'nearest_water_m', 'screening',
-    'latest_leak_gph', 'is_demo',
+    'latest_leak_gph', 'review_note', 'is_demo',
 ])]
 class Well extends Model
 {

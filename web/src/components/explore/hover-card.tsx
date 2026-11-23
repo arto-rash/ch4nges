@@ -10,7 +10,7 @@ export function HoverCard({ hover }: { hover: Hover }) {
       style={{ left: hover.x, top: hover.y - 14, transform: "translate(-50%, -100%)" }}
     >
       <div className="flex items-center gap-2.5">
-        <span className="tnum font-mono text-[12.5px] font-medium">{hover.code}</span>
+        <span className="text-[14px] font-semibold">{hover.name}</span>
         <StatusBadge status={hover.status} />
       </div>
       {hover.risk !== null && (

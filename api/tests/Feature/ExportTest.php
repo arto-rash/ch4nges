@@ -17,7 +17,7 @@ class ExportTest extends Ch4ngesTestCase
         $csv = $this->get('/api/export/inventory.csv')->assertOk()->streamedContent();
         $header = str_getcsv(strtok($csv, "\n"));
 
-        $this->assertSame(['well_code', 'latitude', 'longitude', 'region', 'status', 'origin', 'registry_api', 'registry_status', 'operator', 'field', 'on_historical_map', 'detection_confidence', 'risk_score', 'screening', 'latest_leak_g_per_h', 'demo_data'], $header);
+        $this->assertSame(['well_code', 'well_name', 'latitude', 'longitude', 'region', 'status', 'origin', 'registry_api', 'registry_status', 'operator', 'field', 'on_historical_map', 'detection_confidence', 'risk_score', 'screening', 'latest_leak_g_per_h', 'demo_data'], $header);
         $this->assertStringContainsString('confirmed', $csv);
     }
 

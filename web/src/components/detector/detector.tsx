@@ -108,7 +108,8 @@ function SheetViewer({ sheet, sheets, onSheet }: { sheet: Sheet; sheets: Sheet[]
   const [opacity, setOpacity] = useState(0.9);
   const [live, setLive] = useState<Det[]>([]);
   const pipeline = usePipelineWells();
-  const registry = useRegistryWells(true);
+  const [view, setView] = useState<{ bbox: [number, number, number, number]; zoom: number } | null>(null);
+  const registry = useRegistryWells(true, view);
   const scan = useMutation({
     mutationFn: () => {
       const b = mapRef.current!.getBounds();
@@ -159,7 +160,19 @@ function SheetViewer({ sheet, sheets, onSheet }: { sheet: Sheet; sheets: Sheet[]
           </Button>
         </div>
       </div>
-      <BaseMap className="h-[560px]" options={{ bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 20 }, maxZoom: 18 }} onReady={(mm) => (mapRef.current = mm)}>
+      <BaseMap
+        className="h-[560px]"
+        options={{ bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 20 }, maxZoom: 18 }}
+        onReady={(mm) => {
+          mapRef.current = mm;
+          const update = () => {
+            const b = mm.getBounds();
+            setView({ bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom: mm.getZoom() });
+          };
+          update();
+          mm.on("moveend", update);
+        }}
+      >
         {sheets.map((sh) => <SheetOverlay key={sh.slug} sheet={sh} opacity={opacity} before="det-matched" />)}
         <DetectionLayers pipeline={pipeline.data} registry={registry.data} live={live} />
       </BaseMap>

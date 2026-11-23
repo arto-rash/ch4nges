@@ -47,7 +47,9 @@ return new class extends Migration
 
         Schema::create('wells', function (Blueprint $table) {
             $table->id();
+            // URL slug. People see `name`: lease and well number, as wells are named in the field.
             $table->string('code')->unique();
+            $table->string('name')->index();
             $table->foreignId('region_id')->constrained()->cascadeOnDelete();
             $table->decimal('lat', 10, 7);
             $table->decimal('lng', 10, 7);
@@ -73,6 +75,8 @@ return new class extends Migration
             // non_detect, detect, detect_high (US federal screening groups)
             $table->string('screening')->nullable();
             $table->decimal('latest_leak_gph', 8, 3)->nullable();
+            // Why a well was dismissed, e.g. "Map lettering, not a well" after a visual check.
+            $table->string('review_note')->nullable();
             $table->boolean('is_demo')->default(false);
             $table->timestamps();
             $table->index(['lat', 'lng']);

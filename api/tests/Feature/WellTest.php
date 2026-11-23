@@ -18,7 +18,7 @@ class WellTest extends Ch4ngesTestCase
         $res = $this->getJson('/api/wells?status[]=candidate')->assertOk();
 
         $this->assertCount(1, $res->json('rows'));
-        $this->assertSame(['code', 'lng', 'lat', 'status', 'origin', 'risk', 'on_map', 'demo'], $res->json('fields'));
+        $this->assertSame(['code', 'name', 'lng', 'lat', 'status', 'origin', 'risk', 'on_map', 'demo'], $res->json('fields'));
     }
 
     public function test_bbox_filter(): void

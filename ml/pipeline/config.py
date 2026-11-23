@@ -1,6 +1,6 @@
 """Shared settings for the CH4NGES map pipeline.
 
-Nine USGS 1:24,000 quadrangles printed 1950 to 1954 over the Kern River,
+Eight USGS 1:24,000 quadrangles printed 1950 to 1954 over the Kern River,
 Kern Front, Midway-Sunset and Elk Hills oil fields in Kern County,
 California. Berkeley Lab validated its own lost-well detector in this
 county, so results can be compared with published work. The bounding boxes are the quadrangle
@@ -16,6 +16,8 @@ OUT = ROOT / "out"
 REGISTRY_FILE = DATA / "registry.geojson"
 
 BASE = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/CA/"
+# West Elk Hills (1950) was tried and left out: it covers Naval Petroleum
+# Reserve No. 1, and the sheet does not draw the reserve's wells.
 SHEETS = [
     {"id": "oildale-1954", "name": "Oildale", "year": 1954, "scale": 24000, "url": BASE + "CA_Oildale_293664_1954_24000_geo.tif", "bbox": (-119.125, 35.375, -119.0, 35.5)},
     {"id": "oil-center-1954", "name": "Oil Center", "year": 1954, "scale": 24000, "url": BASE + "CA_Oil%20Center_293660_1954_24000_geo.tif", "bbox": (-119.0, 35.375, -118.875, 35.5)},
@@ -24,7 +26,6 @@ SHEETS = [
     {"id": "taft-1950", "name": "Taft", "year": 1950, "scale": 24000, "url": BASE + "CA_Taft_300777_1950_24000_geo.tif", "bbox": (-119.5, 35.125, -119.375, 35.25)},
     {"id": "maricopa-1950", "name": "Maricopa", "year": 1950, "scale": 24000, "url": BASE + "CA_Maricopa_101020_1950_24000_geo.tif", "bbox": (-119.5, 35.0, -119.375, 35.125)},
     {"id": "reward-1950", "name": "Reward", "year": 1950, "scale": 24000, "url": BASE + "CA_Reward_294641_1950_24000_geo.tif", "bbox": (-119.75, 35.25, -119.625, 35.375)},
-    {"id": "west-elk-hills-1950", "name": "West Elk Hills", "year": 1950, "scale": 24000, "url": BASE + "CA_West%20Elk%20Hills_301277_1950_24000_geo.tif", "bbox": (-119.625, 35.25, -119.5, 35.375)},
     {"id": "east-elk-hills-1954", "name": "East Elk Hills", "year": 1954, "scale": 24000, "url": BASE + "CA_East%20Elk%20Hills_290153_1954_24000_geo.tif", "bbox": (-119.5, 35.25, -119.375, 35.375)},
 ]
 
