@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import sys
 import time
@@ -101,7 +102,7 @@ def seed(days: int = 14) -> None:
     print(f"wrote {sum(len(v) for v in out.values())} readings for {len(out)} devices")
 
 
-def live(api: str = "http://127.0.0.1:8042/api/ingest", every: float = 4.0) -> None:
+def live(api: str = os.environ.get("SIM_API", "http://127.0.0.1:8042/api/ingest"), every: float = float(os.environ.get("SIM_EVERY", "4"))) -> None:
     """Post one reading per device every few seconds, as if each were a real node."""
     ds = devices()
     rnds = {d["serial"]: random.Random(d["seed"] + 99) for d in ds}
@@ -109,7 +110,7 @@ def live(api: str = "http://127.0.0.1:8042/api/ingest", every: float = 4.0) -> N
     print(f"posting to {api} every {every}s; Ctrl+C to stop")
     while True:
         for d in ds:
-            hours = 14 * 24 + (time.time() - t0) / 60          # one simulated hour per real minute
+            hours = 14 * 24 + (time.time() - t0) / 3600 * float(os.environ.get("SIM_SPEED", "60"))  # simulated hours per real hour
             body = reading(d, hours, datetime.now(timezone.utc), rnds[d["serial"]]) | {"serial": d["serial"]}
             try:
                 r = requests.post(api, json=body, headers={"X-Device-Token": d["token"], "Accept": "application/json"}, timeout=5)
@@ -119,7 +120,7 @@ def live(api: str = "http://127.0.0.1:8042/api/ingest", every: float = 4.0) -> N
         time.sleep(every)
 
 
-def spike(serial: str, api: str = "http://127.0.0.1:8042/api/ingest") -> None:
+def spike(serial: str, api: str = os.environ.get("SIM_API", "http://127.0.0.1:8042/api/ingest")) -> None:
     """Post one reading with a sudden leak on one device, to show an alert live on stage."""
     d = next(x for x in devices() if x["serial"] == serial)
     body = reading(d, 14 * 24, datetime.now(timezone.utc), random.Random(), boost=6.0) | {"serial": serial}
