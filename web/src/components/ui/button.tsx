@@ -4,34 +4,30 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  // One primary action per screen. Ink on light, cream on dark: never a status colour.
+  // One primary per screen: a solid plate in the text colour.
   primary: "bg-fill text-fill-text hover:opacity-90 disabled:opacity-40",
-  secondary: "border border-line bg-panel text-text hover:bg-panel-hover hover:border-line-strong disabled:opacity-50",
-  ghost: "text-dim hover:bg-panel-hover hover:text-text disabled:opacity-40",
-  danger: "border border-line bg-panel text-danger hover:bg-danger-soft disabled:opacity-50",
+  // Hairline frame that fills on hover, like the Cinematic home.
+  secondary: "border border-line-strong text-text hover:bg-fill hover:text-fill-text hover:border-fill disabled:opacity-40",
+  ghost: "text-dim hover:text-text disabled:opacity-40",
+  danger: "border border-line-strong text-danger hover:border-danger hover:bg-danger-soft disabled:opacity-40",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-2.5 text-[13px] gap-1.5 rounded-md",
-  md: "h-9 px-3.5 text-[13px] gap-2 rounded-lg",
-  lg: "h-11 px-5 text-[15px] gap-2 rounded-lg",
-  icon: "size-9 rounded-lg",
+  sm: "h-9 px-4 text-[10.5px] gap-2",
+  md: "h-11 px-6 text-[11px] gap-3",
+  lg: "h-13 px-8 text-[11.5px] gap-3",
+  icon: "size-11",
 };
 
 export function buttonClass(variant: Variant = "secondary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[background,opacity,border-color,color] duration-150 select-none disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+    "inline-flex shrink-0 items-center justify-center font-medium tracking-[0.22em] uppercase whitespace-nowrap transition-[background,color,border-color,opacity] duration-300 select-none disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     variants[variant],
     sizes[size],
     className,
   );
 }
 
-export function Button({
-  variant = "secondary",
-  size = "md",
-  className,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+export function Button({ variant = "secondary", size = "md", className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
   return <button type="button" className={buttonClass(variant, size, className)} {...props} />;
 }

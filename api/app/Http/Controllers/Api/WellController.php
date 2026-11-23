@@ -85,6 +85,15 @@ class WellController extends Controller
         return response()->json(['data' => $wells->map(fn (Well $w) => Present::wellSummary($w))]);
     }
 
+    /** The most urgent candidates, in full, for the home screen. */
+    public function urgent(Request $request): JsonResponse
+    {
+        $limit = min(12, max(1, (int) $request->query('limit', 4)));
+        $wells = Well::with(['region', 'sheet'])->where('status', 'candidate')->orderByDesc('risk_score')->orderBy('id')->limit($limit)->get();
+
+        return response()->json(['data' => $wells->map(fn (Well $w) => Present::well($w))]);
+    }
+
     public function show(Well $well): JsonResponse
     {
         $well->load(['region', 'sheet', 'visits.user', 'device', 'alerts' => fn ($q) => $q->limit(20), 'pluggings']);
@@ -115,13 +124,15 @@ class WellController extends Controller
      * The old-map crop around a detected symbol, cut by the Python service from
      * the original scan so it stays sharp.
      */
-    public function crop(Well $well): Response
+    public function crop(Request $request, Well $well): Response
     {
+        // 120 px of sheet around the symbol by default; up to 320 for a wider look.
+        $size = min(320, max(80, (int) $request->query('size', 120)));
         abort_unless($well->map_sheet_id && $well->map_row !== null, 404);
         $sheet = $well->sheet;
         $response = Http::withHeaders(['X-Internal-Token' => config('ch4nges.ml_token')])
             ->timeout(10)
-            ->get(config('ch4nges.ml_url').'/crop', ['sheet' => $sheet->slug, 'row' => $well->map_row, 'col' => $well->map_col, 'size' => 120]);
+            ->get(config('ch4nges.ml_url').'/crop', ['sheet' => $sheet->slug, 'row' => $well->map_row, 'col' => $well->map_col, 'size' => $size]);
         abort_unless($response->successful(), 503, 'detector_unavailable');
 
         return response($response->body(), 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=86400']);

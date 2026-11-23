@@ -24,8 +24,8 @@ export function MapCrop({ code, year, className }: { code: string; year: number;
           {!loaded && <div className="skeleton absolute inset-0 rounded-none" />}
           {loaded && (
             <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
-              <circle cx="50" cy="50" r="9" fill="none" stroke="#d0573a" strokeWidth="0.9" />
-              <path d="M50 33v8M50 59v8M33 50h8M59 50h8" stroke="#d0573a" strokeWidth="0.9" />
+              <circle cx="50" cy="50" r="9" fill="none" stroke="#e8a23a" strokeWidth="0.6" />
+              <path d="M50 33v8M50 59v8M33 50h8M59 50h8" stroke="#e8a23a" strokeWidth="0.6" />
             </svg>
           )}
         </>

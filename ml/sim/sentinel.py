@@ -67,7 +67,9 @@ def reading(device: dict, t_hours: float, when: datetime, rnd: random.Random, bo
     battery = device["battery"] + 9 * solar - 4 + (-(t_hours / 10) if device.get("profile") == "battery" else 0)
     h2s = 0.0
     if device.get("profile") == "sour":
-        h2s = max(0.0, 6 + 7 * (1013 - p) / 7 + rnd.uniform(-1.5, 1.5))
+        # A sour well never reads clean: H2S sits around 7 ppm and crosses the
+        # 10 ppm limit when the pressure drops.
+        h2s = max(1.5, 7.2 + 0.55 * (1013 - p) + rnd.uniform(-1.2, 1.2))
     return {
         "measured_at": when.astimezone(timezone.utc).isoformat(),
         "ch4_ppm": round(AMBIENT_PPM + rest * 1e6, 1),

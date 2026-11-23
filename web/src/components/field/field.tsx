@@ -45,16 +45,19 @@ export function FieldApp() {
   const pick = (code: string | null) => router.replace(code ? `/field?well=${code}` : "/field", { scroll: false });
 
   return (
-    <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[360px_1fr] lg:py-8">
+    <div className="wrap grid gap-10 pt-10 pb-20 lg:grid-cols-[380px_1fr] lg:gap-12 lg:pt-16">
       <div className={cn(selected && "hidden lg:block")}>
         <div className="flex items-end justify-between gap-3">
-          <h1 className="font-display text-[40px]">{t("field.title")}</h1>
+          <div>
+            <div className="eyebrow mb-4">{t("field.kicker")}</div>
+            <h1 className="font-display text-[clamp(38px,4.2vw,58px)]">{t("field.title")}</h1>
+          </div>
           <Button variant="ghost" size="sm" onClick={locate} disabled={locating}>
             <LocateFixed />
             {locating ? t("field.locating") : t("field.useLocation")}
           </Button>
         </div>
-        <Panel className="mt-5 overflow-hidden">
+        <Panel className="mt-8 overflow-hidden">
           {list.isLoading && <div className="flex flex-col gap-2 p-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-14" />)}</div>}
           {list.data?.length === 0 && <Empty title={t("field.empty")} />}
           <ul className="max-h-[calc(100dvh-220px)] divide-y divide-line overflow-y-auto">

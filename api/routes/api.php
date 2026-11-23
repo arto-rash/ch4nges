@@ -35,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('wells', [WellController::class, 'index']);
     Route::get('wells/search', [WellController::class, 'search']);
+    Route::get('wells/urgent', [WellController::class, 'urgent']);
     Route::get('wells/{well}', [WellController::class, 'show']);
     Route::post('wells/{well}/status', [WellController::class, 'updateStatus']);
     Route::post('wells/{well}/visits', [VisitController::class, 'store']);

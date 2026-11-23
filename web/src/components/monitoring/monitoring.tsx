@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SeriesChart } from "@/components/charts/series-chart";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { SimTag } from "@/components/ui/demo-tag";
 import { Empty, Panel, PanelHeader, Skeleton, Stat } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
@@ -29,13 +30,10 @@ export function Monitoring() {
   const device = devices.data?.find((d) => d.serial === serial);
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-8 lg:py-8">
-      <div className="flex items-center gap-3">
-        <h1 className="font-display text-[40px]">{t("monitoring.title")}</h1>
-        {devices.data?.some((d) => d.is_demo) && <SimTag />}
-      </div>
+    <div className="wrap pt-12 pb-20 lg:pt-16">
+      <PageHeader kicker={t("monitoring.kicker")} title={t("monitoring.title")} aside={devices.data?.some((d) => d.is_demo) && <SimTag />} />
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {devices.isLoading && [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[104px] rounded-xl" />)}

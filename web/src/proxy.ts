@@ -9,8 +9,8 @@ import { TOKEN_COOKIE } from "@/lib/config";
 export function proxy(request: NextRequest) {
   const signedIn = request.cookies.has(TOKEN_COOKIE);
   const { pathname } = request.nextUrl;
-  if (pathname === "/") return NextResponse.redirect(new URL(signedIn ? "/map" : "/sign-in", request.url));
-  if (pathname === "/sign-in") return signedIn ? NextResponse.redirect(new URL("/map", request.url)) : NextResponse.next();
+  if (pathname === "/") return NextResponse.redirect(new URL(signedIn ? "/home" : "/sign-in", request.url));
+  if (pathname === "/sign-in") return signedIn ? NextResponse.redirect(new URL("/home", request.url)) : NextResponse.next();
   if (!signedIn) {
     const url = new URL("/sign-in", request.url);
     url.searchParams.set("next", pathname);
@@ -20,5 +20,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/sign-in", "/map/:path*", "/wells/:path*", "/detector/:path*", "/field/:path*", "/monitoring/:path*", "/impact/:path*"],
+  matcher: ["/", "/sign-in", "/home/:path*", "/map/:path*", "/wells/:path*", "/detector/:path*", "/field/:path*", "/monitoring/:path*", "/impact/:path*"],
 };

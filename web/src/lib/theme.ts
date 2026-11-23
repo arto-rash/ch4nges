@@ -5,8 +5,8 @@ import { THEME_KEY } from "./config";
 
 export type Theme = "dark" | "light";
 
-/** Runs in <head> before paint: saved choice, else the system setting. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){}})()`;
+/** Runs in <head> before paint: the saved choice, else dark (the film-first look). */
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}})()`;
 
 export const docTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 

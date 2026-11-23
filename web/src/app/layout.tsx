@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Jost } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-// Archivo: an industrial grotesque with a width axis. Headings run expanded
-// and heavy, body text at normal width. latin-ext covers Azerbaijani.
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin", "latin-ext"], axes: ["wdth"] });
+// Jost: geometric, light weights for headlines and spec-sheet numbers.
+const jost = Jost({ variable: "--font-jost", subsets: ["latin", "latin-ext"], weight: ["200", "300", "400", "500", "600"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "latin-ext"] });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ch4nges.artoghrul.com";
@@ -47,7 +46,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${archivo.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${jost.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

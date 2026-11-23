@@ -26,9 +26,9 @@ export function Dossier() {
   if (isError || !w) return <Empty title={t("well.notFound")} action={<Link href="/map" className={buttonClass("secondary")}>{t("nav.explore")}</Link>} className="h-full" />;
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-8 lg:py-8">
+    <div className="wrap pt-8 pb-20 lg:pt-10">
       <div className="no-print flex items-center justify-between">
-        <Link href="/map" className="inline-flex items-center gap-1.5 text-[14px] text-dim hover:text-text">
+        <Link href="/map" className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-dim uppercase hover:text-text">
           <ArrowLeft className="size-4" />
           {t("nav.explore")}
         </Link>
@@ -38,9 +38,10 @@ export function Dossier() {
         </button>
       </div>
 
-      <header className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <header className="mt-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="font-display text-[40px] sm:text-[48px]">{w.name}</h1>
+          <div className="eyebrow mb-4">{t("well.kicker")}</div>
+          <h1 className="font-display text-[clamp(44px,5vw,72px)]">{w.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-dim">
             <StatusBadge status={w.status} />
             <span>{[w.region?.name, w.field].filter(Boolean).join(" · ")}</span>
@@ -51,11 +52,11 @@ export function Dossier() {
         </div>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-12">
         <Timeline status={w.status} />
       </div>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-3">
+      <div className="mt-12 grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Panel className="break-inside-avoid overflow-hidden">
             <PanelHeader title={t("well.evidence")} />
@@ -121,7 +122,7 @@ export function Dossier() {
         <div className="flex flex-col gap-4">
           {w.risk !== null && w.risk_factors && (
             <Panel className="break-inside-avoid p-4">
-              <h2 className="mb-3 text-[14px] font-semibold">{t("well.riskTitle")}</h2>
+              <h2 className="eyebrow mb-4">{t("well.riskTitle")}</h2>
               <RiskBreakdown score={w.risk} factors={w.risk_factors} />
             </Panel>
           )}
@@ -140,7 +141,7 @@ export function Dossier() {
 
           {w.pluggings.map((p, i) => (
             <Panel key={i} className="break-inside-avoid p-4">
-              <h2 className="text-[14px] font-semibold">{t("well.plugging")}</h2>
+              <h2 className="eyebrow">{t("well.plugging")}</h2>
               <p className="mt-0.5 text-[13px] text-dim">{date(p.plugged_at)}{p.operator ? ` · ${p.operator}` : ""}</p>
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <Stat label={t("well.before")} value={leak(p.leak_before_gph)} unit="g/h" />
@@ -209,7 +210,7 @@ function SentinelPanel({ serial, battery, lastSeen }: { serial: string; battery:
 
 function DossierSkeleton() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8">
+    <div className="wrap pt-10 pb-20">
       <Skeleton className="h-12 w-64" />
       <Skeleton className="mt-8 h-2 w-full" />
       <div className="mt-8 grid gap-4 lg:grid-cols-3">

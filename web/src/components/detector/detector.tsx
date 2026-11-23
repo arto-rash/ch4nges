@@ -12,6 +12,7 @@ import { useGeoJson, useLayer } from "@/components/map/layers";
 import { SheetOverlay } from "@/components/map/sheet-overlay";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/controls";
+import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { ApiError, api } from "@/lib/api";
 import { num } from "@/lib/format";
@@ -36,22 +37,22 @@ export function Detector() {
   }, [all]);
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-8 lg:py-8">
-      <h1 className="font-display text-[40px]">{t("detector.title")}</h1>
+    <div className="wrap pt-12 pb-20 lg:pt-16">
+      <PageHeader kicker={t("detector.kicker")} title={t("detector.title")} />
 
-      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
+      <div className="mt-12 grid grid-cols-2 border-y border-line lg:grid-cols-4">
         <Big value={num(totals.det)} label={t("detector.detections")} />
         <Big value={pct(totals.rate)} label={t("detector.matchedShort")} />
         <Big value={pct(totals.base)} label={t("detector.baselineShort")} muted />
         <Big value={num(totals.unmatched)} label={t("detector.unmatched")} accent />
       </div>
 
-      <ol className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-dim" aria-label={t("detector.howTitle")}>
+      <ol className="mt-10 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium tracking-[0.2em] text-dim uppercase" aria-label={t("detector.howTitle")}>
         {m.detector.how.map((step, i) => (
-          <li key={step} className="flex items-center gap-2">
-            <span className="tnum font-mono text-[11px] text-faint">{i + 1}</span>
+          <li key={step} className="flex items-center gap-3">
+            <span className="tnum text-amber">0{i + 1}</span>
             <span>{step}</span>
-            {i < m.detector.how.length - 1 && <span className="text-faint" aria-hidden>→</span>}
+            {i < m.detector.how.length - 1 && <span className="block h-px w-6 bg-line-strong" aria-hidden />}
           </li>
         ))}
       </ol>
@@ -96,9 +97,9 @@ export function Detector() {
 
 function Big({ value, label, accent, muted }: { value: string; label: string; accent?: boolean; muted?: boolean }) {
   return (
-    <div className="bg-panel px-5 py-5">
-      <div className={`tnum font-display text-[34px] ${accent ? "text-candidate" : muted ? "text-dim" : ""}`}>{value}</div>
-      <div className="mt-1.5 text-[13px] text-dim">{label}</div>
+    <div className="border-line px-0 py-7 odd:pr-6 even:border-l even:pl-6 lg:border-l lg:px-8 lg:first:border-l-0 lg:first:pl-0">
+      <div className={`numeral text-[clamp(44px,4.4vw,64px)] ${accent ? "text-amber" : muted ? "text-dim" : ""}`}>{value}</div>
+      <div className="mt-4 text-[10.5px] tracking-[0.2em] text-dim uppercase">{label}</div>
     </div>
   );
 }
