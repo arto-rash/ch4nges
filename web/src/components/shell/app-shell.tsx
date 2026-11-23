@@ -6,6 +6,7 @@ import { LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -115,13 +116,16 @@ function TopBar({ pathname, open, onSearch }: { pathname: string; open: number; 
           <button type="button" onClick={onSearch} aria-label={t("nav.search")} className="grid size-10 place-items-center opacity-75 transition-opacity hover:opacity-100">
             <Search className="size-[18px]" />
           </button>
+          <ThemeButton />
           <UserMenu />
           <button type="button" onClick={() => setSheet(true)} aria-label={t("nav.menu")} className="grid size-10 place-items-center lg:hidden">
             <Menu className="size-5" />
           </button>
         </div>
       </div>
-      {sheet && (
+      {sheet &&
+        // Portalled to <body>: the header's backdrop blur would otherwise trap a fixed overlay inside the 72 px bar.
+        createPortal(
         <div className="fixed inset-0 z-50 flex flex-col bg-bg text-text lg:hidden">
           <div className="wrap flex h-[72px] items-center justify-between border-b border-line">
             <Wordmark className="w-[112px]" />
@@ -136,7 +140,8 @@ function TopBar({ pathname, open, onSearch }: { pathname: string; open: number; 
               </Link>
             ))}
           </nav>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
@@ -156,6 +161,22 @@ function TabBar({ pathname, open }: { pathname: string; open: number }) {
         );
       })}
     </nav>
+  );
+}
+
+function ThemeButton() {
+  const [theme, setTheme] = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(next)}
+      aria-label={t(theme === "dark" ? "nav.themeLight" : "nav.themeDark")}
+      title={t(theme === "dark" ? "nav.themeLight" : "nav.themeDark")}
+      className="grid size-10 place-items-center opacity-75 transition-opacity hover:opacity-100"
+    >
+      {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+    </button>
   );
 }
 
