@@ -8,7 +8,7 @@ import "./globals.css";
 const jost = Jost({ variable: "--font-jost", subsets: ["latin", "latin-ext"], weight: ["200", "300", "400", "500", "600"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "latin-ext"] });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ch4nges.artoghrul.com";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ch4nges.com";
 const DESCRIPTION = "Find forgotten oil and gas wells on historical maps, prove which ones leak methane, and track them until they are sealed.";
 
 export const metadata: Metadata = {

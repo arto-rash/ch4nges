@@ -33,6 +33,7 @@ export interface WorldWell {
   state: string | null;
   spud: number | null;
   offshore: boolean;
+  source: "ogim" | "osm" | "pasa";
   lng: number;
   lat: number;
 }
@@ -56,7 +57,7 @@ export function WorldWellsLayer({ statuses, onPick, before = "wells-cluster" }: 
       map.addSource(WORLD_SOURCE, {
         type: "vector",
         url: `pmtiles://${window.location.origin}${WORLD_TILES}`,
-        attribution: "Wells: OGIM v3.0, Environmental Defense Fund, CC BY 4.0",
+        attribution: "Wells: OGIM v3.0, Environmental Defense Fund, CC BY 4.0; OpenStreetMap contributors, ODbL; Petroleum Agency SA",
       });
     }
     return () => {
@@ -108,6 +109,7 @@ export function WorldWellsLayer({ statuses, onPick, before = "wells-cluster" }: 
         state: (p.st as string) || null,
         spud: p.y ? Number(p.y) : null,
         offshore: p.off === 1,
+        source: ((p.src as string) || "ogim") as WorldWell["source"],
         lng,
         lat,
       });

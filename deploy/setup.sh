@@ -17,7 +17,7 @@ cd api
 composer install --no-dev --optimize-autoloader --no-interaction --quiet
 if [ ! -f .env ]; then
   cp .env.example .env
-  sed -i "s#^APP_ENV=.*#APP_ENV=demo#; s#^APP_DEBUG=.*#APP_DEBUG=false#; s#^APP_URL=.*#APP_URL=https://ch4nges.artoghrul.com#; s#^DEMO_LOGINS=.*#DEMO_LOGINS=true#; s#^LOG_LEVEL=.*#LOG_LEVEL=warning#" .env
+  sed -i "s#^APP_ENV=.*#APP_ENV=demo#; s#^APP_DEBUG=.*#APP_DEBUG=false#; s#^APP_URL=.*#APP_URL=https://ch4nges.com#; s#^DEMO_LOGINS=.*#DEMO_LOGINS=true#; s#^LOG_LEVEL=.*#LOG_LEVEL=warning#" .env
   sed -i "s#^ML_TOKEN=.*#ML_TOKEN=$(openssl rand -hex 24)#" .env
   echo "PIPELINE_OUT=/home/forge/ch4nges/ml/out" >> .env
   echo "DB_DATABASE=/home/forge/ch4nges/api/database/database.sqlite" >> .env

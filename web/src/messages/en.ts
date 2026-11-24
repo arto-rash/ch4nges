@@ -380,6 +380,11 @@ const en = {
     orphanRing: "Orphan, no owner (ringed)",
     summary: "{n} wells in {c} countries",
     source: "Source: OGIM v3.0, Environmental Defense Fund (CC BY 4.0), from national and state registries.",
+    sourceBy: {
+      ogim: "Source: OGIM v3.0, Environmental Defense Fund (CC BY 4.0), from national and state registries.",
+      osm: "Source: OpenStreetMap contributors (ODbL). Community-mapped, not an official registry.",
+      pasa: "Source: Petroleum Agency SA, onshore wells of South Africa.",
+    },
     status: { abandoned: "Abandoned", inactive: "Inactive or shut in", active: "Producing or injecting", other: "Other or unknown" },
     fieldsLayer: "Oil fields and platforms",
     flaresLayer: "Gas flares, 2024",

@@ -45,7 +45,7 @@ export function WorldCard({ well, onClose }: { well: WorldWell; onClose: () => v
           </div>
         ))}
       </dl>
-      <p className="border-t border-line px-5 py-3 text-[12px] text-faint">{t("world.source")}</p>
+      <p className="border-t border-line px-5 py-3 text-[12px] text-faint">{t(`world.sourceBy.${well.source}`)}</p>
     </aside>
   );
 }

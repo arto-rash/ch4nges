@@ -41,6 +41,38 @@ class RegionSeeder extends Seeder
             'summary' => 'USGS sheets from 1956 over the Coalinga oil field, checked against CalGEM.',
             'is_demo' => false,
         ]);
+        Region::updateOrCreate(['slug' => 'oklahoma'], [
+            'name' => 'Oklahoma',
+            'country' => 'United States',
+            'kind' => 'validation',
+            'bounds' => [-97.500, 34.125, -96.000, 36.000],
+            'summary' => 'USGS sheets from 1958 to 1972 (Seminole, Sapulpa South, Healdton), checked against the state well registry in OGIM within 100 m.',
+            'is_demo' => false,
+        ]);
+        Region::updateOrCreate(['slug' => 'texas'], [
+            'name' => 'Texas',
+            'country' => 'United States',
+            'kind' => 'validation',
+            'bounds' => [-98.625, 30.000, -94.000, 34.125],
+            'summary' => 'USGS sheets from 1943 to 1972 (Beaumont East, Kilgore NE, Burkburnett, Corsicana), checked against the state well registry in OGIM within 100 m.',
+            'is_demo' => false,
+        ]);
+        Region::updateOrCreate(['slug' => 'kansas'], [
+            'name' => 'Kansas',
+            'country' => 'United States',
+            'kind' => 'validation',
+            'bounds' => [-97.000, 37.625, -96.875, 37.875],
+            'summary' => 'USGS sheets from 1961 (El Dorado SW, Augusta), checked against the state well registry in OGIM within 100 m.',
+            'is_demo' => false,
+        ]);
+        Region::updateOrCreate(['slug' => 'ohio'], [
+            'name' => 'Ohio',
+            'country' => 'United States',
+            'kind' => 'validation',
+            'bounds' => [-83.750, 41.000, -83.625, 41.125],
+            'summary' => 'USGS sheets from 1960 (Findlay), checked against the state well registry in OGIM within 100 m.',
+            'is_demo' => false,
+        ]);
         Region::updateOrCreate(['slug' => 'absheron'], [
             'name' => 'Absheron',
             'country' => 'Azerbaijan',

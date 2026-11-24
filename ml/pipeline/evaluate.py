@@ -13,6 +13,7 @@ Run: python -m pipeline.evaluate   (after pipeline.run)
 from __future__ import annotations
 
 import json
+import re
 
 import numpy as np
 from pyproj import Transformer
@@ -36,7 +37,8 @@ def main() -> None:
         old = []
         for f in registry:
             spud = (f.get("properties") or {}).get("SpudDate")
-            if not f.get("geometry") or not spud or int(spud[-4:]) >= 1953:
+            year = re.search(r"(18|19|20)\d\d", str(spud or ""))
+            if not f.get("geometry") or not year or int(year.group(0)) >= 1953:
                 continue
             x, y = f["geometry"]["coordinates"][:2]
             if w + EDGE < x < e - EDGE and s + EDGE < y < n - EDGE:

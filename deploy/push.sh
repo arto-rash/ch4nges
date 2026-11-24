@@ -6,7 +6,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 ENVF="$ROOT/../fermachi/backend/.env.server"
 get() { grep -E "^$1=" "$ENVF" | head -1 | cut -d= -f2- | sed 's/^"//; s/"$//'; }
 HOST=$(get IP_ADDRESS); KEY=$(get SSH_PATH); KEY=${KEY/#\~/$HOME}
-SSH="ssh -i $KEY -o BatchMode=yes"
+SSH="ssh -i $KEY -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=8"
 DEST="forge@$HOST:/home/forge/ch4nges"
 
 cd "$ROOT/web" && npx next build >/dev/null
@@ -16,7 +16,7 @@ mkdir -p "$ROOT/.ship/web/.next" && cp -R .next/static "$ROOT/.ship/web/.next/st
 
 $SSH "forge@$HOST" "mkdir -p /home/forge/ch4nges"
 rsync -az --delete -e "$SSH" "$ROOT/.ship/web/" "$DEST/web/"
-rsync -az --delete -e "$SSH" --exclude vendor --exclude .env --exclude 'database/*.sqlite' --exclude 'storage/logs/*' --exclude 'storage/framework/*/*' --exclude 'storage/app/private/*' "$ROOT/api/" "$DEST/api/"
+rsync -az --delete -e "$SSH" --exclude vendor --exclude .env --exclude 'database/*.sqlite' --exclude 'storage/logs/*' --exclude 'storage/framework/*/*' --exclude 'storage/app/private/*' --exclude 'bootstrap/cache/*.php' "$ROOT/api/" "$DEST/api/"
 rsync -az -e "$SSH" --exclude .venv --exclude __pycache__ --exclude 'data/osm.json' --exclude 'data/registry.geojson' --exclude 'data/ogim' --exclude 'out/tiles' "$ROOT/ml/" "$DEST/ml/"
 rsync -az -e "$SSH" "$ROOT/deploy/" "$DEST/deploy/"
 rm -rf "$ROOT/.ship"

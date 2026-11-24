@@ -23,7 +23,9 @@ import rasterio
 from rasterio.warp import Resampling, calculate_default_transform, reproject, transform, transform_bounds
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import cross_val_score
-from sklearn.neighbors import KDTree
+from sklearn.neighbors import BallTree, KDTree
+
+EARTH_M = 6_371_008.8
 
 from pipeline.config import DATA, MATCH_RADIUS_M, OUT, REGISTRY_FILE, SHEETS, SHEETS_DIR
 from pipeline.detect import Candidate, black_ink, find_candidates, patch_features
@@ -210,8 +212,8 @@ def main() -> None:
     registry = [f for f in registry if f.get("geometry")]
     reg_lon = np.array([f["geometry"]["coordinates"][0] for f in registry])
     reg_lat = np.array([f["geometry"]["coordinates"][1] for f in registry])
-    reg_xy = utm(reg_lon, reg_lat)
-    reg_tree = KDTree(reg_xy)
+    # Great-circle distances, so sheets anywhere in the US are measured correctly.
+    reg_tree = BallTree(np.radians(np.column_stack([reg_lat, reg_lon])), metric="haversine")
 
     sheets_meta, per_sheet = [], {}
     train_x, train_y = [], []
@@ -244,8 +246,9 @@ def main() -> None:
     for sheet in SHEETS:
         d = per_sheet[sheet["id"]]
         conf = clf.predict_proba(d["feats"])[:, 1] if len(d["feats"]) else np.array([])
-        xy = utm(d["lons"], d["lats"]) if len(d["lons"]) else np.zeros((0, 2))
-        dist, idx = reg_tree.query(xy, k=1) if len(xy) else (np.zeros((0, 1)), np.zeros((0, 1), int))
+        ll = np.radians(np.column_stack([d["lats"], d["lons"]])) if len(d["lons"]) else np.zeros((0, 2))
+        dist, idx = reg_tree.query(ll, k=1) if len(ll) else (np.zeros((0, 1)), np.zeros((0, 1), int))
+        dist = dist * EARTH_M
         kept = 0
         for i, c in enumerate(d["cands"]):
             if conf[i] < 0.5:
@@ -271,7 +274,7 @@ def main() -> None:
                         "field": reg.get("FieldName"),
                         "distance_m": round(distance, 1),
                     },
-                    "matched": distance <= MATCH_RADIUS_M,
+                    "matched": distance <= sheet.get("match_radius_m", MATCH_RADIUS_M),
                 }
             )
         sheet_dets = [t for t in detections if t["sheet"] == sheet["id"]]
@@ -280,8 +283,9 @@ def main() -> None:
         w, s, e, n = sheet["bbox"]
         rl = np.random.uniform(w, e, 5000)
         rt = np.random.uniform(s, n, 5000)
-        rd, _ = reg_tree.query(utm(rl, rt), k=1)
-        baseline = float((rd[:, 0] <= MATCH_RADIUS_M).mean())
+        rd, _ = reg_tree.query(np.radians(np.column_stack([rt, rl])), k=1)
+        rd = rd * EARTH_M
+        baseline = float((rd[:, 0] <= sheet.get("match_radius_m", MATCH_RADIUS_M)).mean())
         metrics_sheets.append(
             {
                 "sheet": sheet["id"],
@@ -292,6 +296,7 @@ def main() -> None:
                 "matched_to_registry": matched,
                 "match_rate": round(matched / max(kept, 1), 3),
                 "random_point_match_rate": round(baseline, 3),
+                "match_radius_m": sheet.get("match_radius_m", MATCH_RADIUS_M),
                 "unmatched": kept - matched,
             }
         )
