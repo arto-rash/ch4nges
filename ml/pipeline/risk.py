@@ -180,7 +180,10 @@ def main(region: str | None = None) -> None:
         reg = (d.get("nearest_registry") or {}).get("distance_m") or 500.0
         s, factors = score(d["confidence"], reg, float(bm), float(wm))
         out[d["id"]] = {"score": s, "factors": factors, "building_m": round(float(bm), 1), "water_m": round(float(wm), 1)}
-    (OUT / "risk.json").write_text(json.dumps(out))
+    # merge, so scoring one region keeps the others
+    merged = json.loads((OUT / "risk.json").read_text()) if (OUT / "risk.json").exists() else {}
+    merged.update(out)
+    (OUT / "risk.json").write_text(json.dumps(merged))
     scores = np.array([v["score"] for v in out.values()])
     print(f"risk: {len(out)} candidates, median {np.median(scores):.0f}, top {scores.max()}")
 

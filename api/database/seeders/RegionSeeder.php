@@ -77,8 +77,8 @@ class RegionSeeder extends Seeder
             'name' => 'Absheron',
             'country' => 'Azerbaijan',
             'kind' => 'pilot',
-            'bounds' => [49.8, 40.3, 50.1, 40.55],
-            'summary' => 'Balakhani, Sabunchu, Ramana, Surakhani and Bibiheybat: oil fields since the 1870s. No open well records exist yet; wells appear here as historical sheets are added.',
+            'bounds' => [49.35, 39.85, 51.0, 40.65],
+            'summary' => 'Oil fields since the 1870s: Balakhani, Sabunchu, Ramana, Surakhani, Bibiheybat, Lokbatan, Qaradag, Pirallahi and Neft Dashlari offshore. No open well registry; the map shows OGIM field outlines and platforms, and wells mapped in OpenStreetMap.',
             'is_demo' => false,
         ]);
     }
