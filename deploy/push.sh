@@ -17,7 +17,7 @@ mkdir -p "$ROOT/.ship/web/.next" && cp -R .next/static "$ROOT/.ship/web/.next/st
 $SSH "forge@$HOST" "mkdir -p /home/forge/ch4nges"
 rsync -az --delete -e "$SSH" "$ROOT/.ship/web/" "$DEST/web/"
 rsync -az --delete -e "$SSH" --exclude vendor --exclude .env --exclude 'database/*.sqlite' --exclude 'storage/logs/*' --exclude 'storage/framework/*/*' --exclude 'storage/app/private/*' --exclude 'bootstrap/cache/*.php' "$ROOT/api/" "$DEST/api/"
-rsync -az -e "$SSH" --exclude .venv --exclude __pycache__ --exclude 'data/osm.json' --exclude 'data/registry.geojson' --exclude 'data/ogim' --exclude 'out/tiles' "$ROOT/ml/" "$DEST/ml/"
+rsync -az -e "$SSH" --exclude .venv --exclude __pycache__ --exclude 'data/osm.json' --exclude 'data/registry.geojson' --exclude 'data/ogim' --exclude 'data/geofabrik' --exclude 'data/cache' --exclude 'data/osm_wells' --exclude 'data/extra' --exclude 'out/tiles' "$ROOT/ml/" "$DEST/ml/"
 rsync -az -e "$SSH" "$ROOT/deploy/" "$DEST/deploy/"
 rm -rf "$ROOT/.ship"
 
